@@ -1,0 +1,3975 @@
+{
+ "version": 1,
+ "units": "studs",
+ "assets": {
+  "Machine_Generator": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.24,
+    4.607,
+    -0.0
+   ],
+   "bboxSize": [
+    8.72,
+    9.225,
+    8.12
+   ],
+   "triangles": 7574,
+   "parts": 21
+  },
+  "Machine_Fuser": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    4.722,
+    -0.0
+   ],
+   "bboxSize": [
+    10.0,
+    9.455,
+    8.12
+   ],
+   "triangles": 6044,
+   "parts": 21
+  },
+  "Machine_Storage": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    3.963,
+    -0.0
+   ],
+   "bboxSize": [
+    12.12,
+    7.935,
+    8.12
+   ],
+   "triangles": 14398,
+   "parts": 21
+  },
+  "Machine_MutationChamber": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    5.287,
+    -0.0
+   ],
+   "bboxSize": [
+    9.12,
+    10.585,
+    9.12
+   ],
+   "triangles": 7172,
+   "parts": 16
+  },
+  "Machine_Reactor": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    4.404,
+    -0.0
+   ],
+   "bboxSize": [
+    10.8,
+    8.818,
+    10.12
+   ],
+   "triangles": 7420,
+   "parts": 20
+  },
+  "Machine_Laboratory": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    4.348,
+    -0.0
+   ],
+   "bboxSize": [
+    12.12,
+    8.705,
+    8.12
+   ],
+   "triangles": 10674,
+   "parts": 27
+  },
+  "Machine_QuantumGenerator": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    4.328,
+    -0.0
+   ],
+   "bboxSize": [
+    11.12,
+    8.665,
+    11.12
+   ],
+   "triangles": 8598,
+   "parts": 21
+  },
+  "Machine_RealityCore": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    5.276,
+    -0.0
+   ],
+   "bboxSize": [
+    11.966,
+    10.551,
+    12.0
+   ],
+   "triangles": 6048,
+   "parts": 17
+  },
+  "Machine_Conveyor": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    1.31,
+    -0.0
+   ],
+   "bboxSize": [
+    8.1,
+    2.62,
+    3.33
+   ],
+   "triangles": 924,
+   "parts": 7
+  },
+  "Machine_BuyPad_lime": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 2900,
+   "parts": 5
+  },
+  "Machine_BuyPad_cyan": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3096,
+   "parts": 5
+  },
+  "Machine_BuyPad_yellow": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3482,
+   "parts": 5
+  },
+  "Machine_BuyPad_orange": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 2918,
+   "parts": 5
+  },
+  "Machine_BuyPad_pink": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3019,
+   "parts": 5
+  },
+  "Prop_Tree0": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.33,
+    6.661,
+    -0.016
+   ],
+   "bboxSize": [
+    9.959,
+    13.597,
+    9.424
+   ],
+   "triangles": 4058,
+   "parts": 12
+  },
+  "Prop_Tree1": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.431,
+    7.116,
+    0.088
+   ],
+   "bboxSize": [
+    9.816,
+    14.507,
+    8.526
+   ],
+   "triangles": 3920,
+   "parts": 12
+  },
+  "Prop_Tree2": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.077,
+    6.605,
+    -0.451
+   ],
+   "bboxSize": [
+    9.225,
+    13.486,
+    9.528
+   ],
+   "triangles": 3874,
+   "parts": 12
+  },
+  "Prop_Tree3": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.219,
+    7.94,
+    0.173
+   ],
+   "bboxSize": [
+    9.295,
+    16.157,
+    9.674
+   ],
+   "triangles": 3836,
+   "parts": 12
+  },
+  "Prop_Bush0": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.004,
+    1.333,
+    0.131
+   ],
+   "bboxSize": [
+    4.229,
+    2.934,
+    4.518
+   ],
+   "triangles": 540,
+   "parts": 2
+  },
+  "Prop_Bush1": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.062,
+    1.335,
+    0.085
+   ],
+   "bboxSize": [
+    4.13,
+    2.93,
+    4.524
+   ],
+   "triangles": 520,
+   "parts": 2
+  },
+  "Prop_Bush2": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.144,
+    1.335,
+    0.006
+   ],
+   "bboxSize": [
+    4.395,
+    2.931,
+    4.621
+   ],
+   "triangles": 560,
+   "parts": 2
+  },
+  "Prop_PixelBush0": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    1.35,
+    -0.0
+   ],
+   "bboxSize": [
+    4.5,
+    2.7,
+    4.5
+   ],
+   "triangles": 812,
+   "parts": 3
+  },
+  "Prop_PixelBush1": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    1.35,
+    -0.0
+   ],
+   "bboxSize": [
+    4.5,
+    2.7,
+    4.5
+   ],
+   "triangles": 812,
+   "parts": 3
+  },
+  "Prop_Crystal0": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    -0.431,
+    1.826,
+    0.677
+   ],
+   "bboxSize": [
+    2.698,
+    3.986,
+    1.897
+   ],
+   "triangles": 120,
+   "parts": 1
+  },
+  "Prop_Crystal1": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    -0.272,
+    1.804,
+    0.461
+   ],
+   "bboxSize": [
+    1.868,
+    3.909,
+    2.551
+   ],
+   "triangles": 120,
+   "parts": 1
+  },
+  "Prop_Crystal2": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    -0.511,
+    1.726,
+    0.362
+   ],
+   "bboxSize": [
+    2.919,
+    3.65,
+    2.933
+   ],
+   "triangles": 120,
+   "parts": 1
+  },
+  "Prop_WifiLamp": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    5.45,
+    -0.0
+   ],
+   "bboxSize": [
+    2.121,
+    10.9,
+    1.55
+   ],
+   "triangles": 956,
+   "parts": 8
+  },
+  "Prop_Fence_pink": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    1.535,
+    -0.0
+   ],
+   "bboxSize": [
+    8.64,
+    3.07,
+    0.64
+   ],
+   "triangles": 1148,
+   "parts": 5
+  },
+  "Prop_ServerRack": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    3.262,
+    0.045
+   ],
+   "bboxSize": [
+    2.6,
+    6.525,
+    2.29
+   ],
+   "triangles": 2784,
+   "parts": 32
+  },
+  "Prop_CrtStack": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.903,
+    2.71,
+    0.01
+   ],
+   "bboxSize": [
+    7.356,
+    5.42,
+    3.289
+   ],
+   "triangles": 864,
+   "parts": 8
+  },
+  "Island_DataFall_cyan": {
+   "category": "Islands",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    -17.9,
+    0.3
+   ],
+   "bboxSize": [
+    4.2,
+    36.2,
+    1.0
+   ],
+   "triangles": 412,
+   "parts": 2
+  },
+  "Struct_FactoryHall": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    20.265,
+    0.175
+   ],
+   "bboxSize": [
+    83.48,
+    40.53,
+    17.55
+   ],
+   "triangles": 30948,
+   "parts": 47
+  },
+  "Struct_PlotGate": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    6.72,
+    -0.0
+   ],
+   "bboxSize": [
+    21.3,
+    13.44,
+    3.3
+   ],
+   "triangles": 5490,
+   "parts": 10
+  },
+  "Island_PlotBottom": {
+   "category": "Islands",
+   "children": [],
+   "bboxCenter": [
+    -0.802,
+    -24.208,
+    -0.012
+   ],
+   "bboxSize": [
+    104.005,
+    40.585,
+    104.747
+   ],
+   "triangles": 3265,
+   "parts": 17
+  },
+  "Island_HubBottom": {
+   "category": "Islands",
+   "children": [],
+   "bboxCenter": [
+    -0.464,
+    -27.211,
+    1.333
+   ],
+   "bboxSize": [
+    102.047,
+    46.579,
+    101.661
+   ],
+   "triangles": 3321,
+   "parts": 18
+  },
+  "Prop_BrainCoin": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.04
+   ],
+   "bboxSize": [
+    2.04,
+    2.04,
+    0.38
+   ],
+   "triangles": 840,
+   "parts": 3
+  },
+  "Prop_Crates0": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    1.099,
+    2.1,
+    -0.049
+   ],
+   "bboxSize": [
+    4.688,
+    4.2,
+    2.588
+   ],
+   "triangles": 816,
+   "parts": 7
+  },
+  "Prop_Crates1": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    -0.011,
+    2.1,
+    0.111
+   ],
+   "bboxSize": [
+    6.836,
+    4.2,
+    2.836
+   ],
+   "triangles": 1168,
+   "parts": 7
+  },
+  "Prop_Barrels": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.985,
+    1.325,
+    -0.9
+   ],
+   "bboxSize": [
+    3.85,
+    2.65,
+    3.68
+   ],
+   "triangles": 2328,
+   "parts": 8
+  },
+  "Plot_PlayerPlot": {
+   "category": "Ground",
+   "children": [
+    {
+     "asset": "Struct_FactoryHall",
+     "pos": [
+      0.0,
+      0.0,
+      -37.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Generator",
+     "pos": [
+      -32.0,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Conveyor",
+     "pos": [
+      -23.5,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Conveyor",
+     "pos": [
+      -15.5,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Fuser",
+     "pos": [
+      -7.0,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Conveyor",
+     "pos": [
+      1.5,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Conveyor",
+     "pos": [
+      9.5,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Storage",
+     "pos": [
+      21.5,
+      0.4,
+      16.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_MutationChamber",
+     "pos": [
+      -29.0,
+      0.4,
+      -5.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Reactor",
+     "pos": [
+      -11.0,
+      0.4,
+      -5.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Laboratory",
+     "pos": [
+      9.0,
+      0.4,
+      -5.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_QuantumGenerator",
+     "pos": [
+      29.0,
+      0.4,
+      -5.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_RealityCore",
+     "pos": [
+      0.0,
+      0.4,
+      -22.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_Conveyor",
+     "pos": [
+      21.5,
+      0.4,
+      6.5
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_lime",
+     "pos": [
+      -32.0,
+      0.4,
+      27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_cyan",
+     "pos": [
+      -19.5,
+      0.4,
+      27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_yellow",
+     "pos": [
+      -7.0,
+      0.4,
+      27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_orange",
+     "pos": [
+      5.5,
+      0.4,
+      27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_pink",
+     "pos": [
+      21.5,
+      0.4,
+      27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_PlotGate",
+     "pos": [
+      0.0,
+      0.0,
+      46.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -44.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -36.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -28.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -20.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -12.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      12.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      20.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      28.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      36.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      44.0,
+      0.0,
+      47.5
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      40.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      40.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      32.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      32.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      24.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      24.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      16.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      16.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      8.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      8.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -0.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -0.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -8.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -8.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -16.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -16.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -24.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -24.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -32.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -32.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      -47.5,
+      0.0,
+      -40.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Fence_pink",
+     "pos": [
+      47.5,
+      0.0,
+      -40.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      -43.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      43.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 47.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      -43.0,
+      0.0,
+      -18.0
+     ],
+     "yaw": 94.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree3",
+     "pos": [
+      43.0,
+      0.0,
+      -22.0
+     ],
+     "yaw": 141.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      -44.0,
+      0.0,
+      5.0
+     ],
+     "yaw": 188.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      44.0,
+      0.0,
+      10.0
+     ],
+     "yaw": 235.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush0",
+     "pos": [
+      -38.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      -14.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 33.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      14.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 66.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush0",
+     "pos": [
+      38.0,
+      0.0,
+      42.0
+     ],
+     "yaw": 99.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush1",
+     "pos": [
+      -44.0,
+      0.0,
+      -30.0
+     ],
+     "yaw": 132.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush0",
+     "pos": [
+      44.0,
+      0.0,
+      -36.0
+     ],
+     "yaw": 165.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      -44.0,
+      0.0,
+      -8.0
+     ],
+     "yaw": 198.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      44.0,
+      0.0,
+      -0.0
+     ],
+     "yaw": 231.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -7.5,
+      0.0,
+      40.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      7.5,
+      0.0,
+      40.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -42.0,
+      0.0,
+      24.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      42.0,
+      0.0,
+      24.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_ServerRack",
+     "pos": [
+      -40.0,
+      0.4,
+      -30.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_ServerRack",
+     "pos": [
+      -40.0,
+      0.4,
+      -26.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_CrtStack",
+     "pos": [
+      39.0,
+      0.4,
+      -14.0
+     ],
+     "yaw": -100.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Crystal0",
+     "pos": [
+      -44.0,
+      0.0,
+      26.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Crystal1",
+     "pos": [
+      45.0,
+      0.0,
+      30.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      22.352,
+      12.181,
+      12.32
+     ],
+     "yaw": 345.78,
+     "tilt": 0.0,
+     "scale": 0.687
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      25.268,
+      10.845,
+      14.063
+     ],
+     "yaw": 39.66,
+     "tilt": 0.0,
+     "scale": 0.608
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      25.942,
+      12.462,
+      18.971
+     ],
+     "yaw": 180.58,
+     "tilt": 0.0,
+     "scale": 0.695
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      29.123,
+      12.344,
+      17.181
+     ],
+     "yaw": 359.44,
+     "tilt": 0.0,
+     "scale": 0.619
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      28.005,
+      12.843,
+      20.189
+     ],
+     "yaw": 254.0,
+     "tilt": 0.0,
+     "scale": 0.768
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      17.36,
+      10.582,
+      15.52
+     ],
+     "yaw": 317.68,
+     "tilt": 0.0,
+     "scale": 0.792
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      15.31,
+      9.996,
+      10.723
+     ],
+     "yaw": 170.68,
+     "tilt": 0.0,
+     "scale": 0.899
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      26.995,
+      10.803,
+      12.239
+     ],
+     "yaw": 331.19,
+     "tilt": 0.0,
+     "scale": 0.605
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      14.827,
+      10.812,
+      12.976
+     ],
+     "yaw": 127.67,
+     "tilt": 0.0,
+     "scale": 0.888
+    },
+    {
+     "asset": "Prop_BrainCoin",
+     "pos": [
+      26.39,
+      12.851,
+      11.587
+     ],
+     "yaw": 86.02,
+     "tilt": 0.0,
+     "scale": 0.767
+    },
+    {
+     "asset": "Prop_Crates0",
+     "pos": [
+      -38.0,
+      0.4,
+      -24.0
+     ],
+     "yaw": 10.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Crates1",
+     "pos": [
+      37.0,
+      0.4,
+      -26.0
+     ],
+     "yaw": -15.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Crates0",
+     "pos": [
+      39.0,
+      0.4,
+      32.0
+     ],
+     "yaw": 40.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Barrels",
+     "pos": [
+      -38.0,
+      0.4,
+      32.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Barrels",
+     "pos": [
+      36.0,
+      0.4,
+      -18.0
+     ],
+     "yaw": 60.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_PlotBottom",
+     "pos": [
+      0.0,
+      -5.0,
+      -0.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_DataFall_cyan",
+     "pos": [
+      -50.6,
+      -1.0,
+      -10.0
+     ],
+     "yaw": 90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_DataFall_cyan",
+     "pos": [
+      50.6,
+      -1.0,
+      20.0
+     ],
+     "yaw": -90.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    }
+   ],
+   "bboxCenter": [
+    0.0,
+    -2.227,
+    -0.0
+   ],
+   "bboxSize": [
+    100.8,
+    5.545,
+    100.8
+   ],
+   "triangles": 10332,
+   "parts": 16,
+   "brainrotSpots": [
+    {
+     "pos": [
+      -24.5,
+      2.6,
+      16.0
+     ],
+     "yaw": 90.0,
+     "scale": 0.75
+    },
+    {
+     "pos": [
+      -14.5,
+      2.6,
+      16.0
+     ],
+     "yaw": 90.0,
+     "scale": 0.75
+    },
+    {
+     "pos": [
+      2.5,
+      2.6,
+      16.0
+     ],
+     "yaw": 90.0,
+     "scale": 0.75
+    },
+    {
+     "pos": [
+      10.5,
+      2.6,
+      16.0
+     ],
+     "yaw": 90.0,
+     "scale": 0.75
+    },
+    {
+     "pos": [
+      -3.0,
+      0.4,
+      33.0
+     ],
+     "yaw": 180.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      6.0,
+      0.4,
+      31.0
+     ],
+     "yaw": 205.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      -39.0,
+      0.4,
+      12.0
+     ],
+     "yaw": 230.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      36.0,
+      0.4,
+      2.0
+     ],
+     "yaw": 255.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      -18.0,
+      0.4,
+      -14.0
+     ],
+     "yaw": 280.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      18.0,
+      0.4,
+      -16.0
+     ],
+     "yaw": 305.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  "Struct_MotherBrain": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    8.306,
+    -0.0
+   ],
+   "bboxSize": [
+    18.0,
+    16.613,
+    18.0
+   ],
+   "triangles": 14944,
+   "parts": 15
+  },
+  "Struct_TitleSign": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.25,
+    11.859,
+    -0.375
+   ],
+   "bboxSize": [
+    44.769,
+    23.719,
+    3.25
+   ],
+   "triangles": 9227,
+   "parts": 8
+  },
+  "Struct_Leaderboard_RICHESSE": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    8.95,
+    -0.035
+   ],
+   "bboxSize": [
+    11.0,
+    17.9,
+    1.63
+   ],
+   "triangles": 4888,
+   "parts": 8
+  },
+  "Struct_Leaderboard_REBIRTHS": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    8.97,
+    -0.035
+   ],
+   "bboxSize": [
+    11.0,
+    17.941,
+    1.63
+   ],
+   "triangles": 4696,
+   "parts": 7
+  },
+  "Struct_Leaderboard_CODEX": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    8.7,
+    -0.035
+   ],
+   "bboxSize": [
+    11.0,
+    17.4,
+    1.63
+   ],
+   "triangles": 4028,
+   "parts": 7
+  },
+  "Struct_Brainropedia": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    5.55,
+    -0.0
+   ],
+   "bboxSize": [
+    12.0,
+    11.1,
+    8.489
+   ],
+   "triangles": 11057,
+   "parts": 22
+  },
+  "Struct_RebirthPortal": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    9.5,
+    1.138
+   ],
+   "bboxSize": [
+    16.3,
+    19.8,
+    18.124
+   ],
+   "triangles": 6084,
+   "parts": 9
+  },
+  "Struct_ShopStand": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    6.3,
+    0.707
+   ],
+   "bboxSize": [
+    12.6,
+    12.6,
+    6.287
+   ],
+   "triangles": 6739,
+   "parts": 7
+  },
+  "Struct_GiantMonitor": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    12.65,
+    2.5
+   ],
+   "bboxSize": [
+    20.0,
+    25.3,
+    25.0
+   ],
+   "triangles": 5332,
+   "parts": 15
+  },
+  "Prop_Bench": {
+   "category": "Props",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    1.25,
+    -0.05
+   ],
+   "bboxSize": [
+    4.0,
+    2.5,
+    1.3
+   ],
+   "triangles": 308,
+   "parts": 2
+  },
+  "Hub_HubIsland": {
+   "category": "Ground",
+   "children": [
+    {
+     "asset": "Struct_MotherBrain",
+     "pos": [
+      0.0,
+      0.3,
+      -0.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_TitleSign",
+     "pos": [
+      0.0,
+      0.3,
+      -38.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_Leaderboard_RICHESSE",
+     "pos": [
+      30.814,
+      0.3,
+      -14.369
+     ],
+     "yaw": -65.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_Leaderboard_REBIRTHS",
+     "pos": [
+      30.348,
+      0.3,
+      -22.869
+     ],
+     "yaw": -53.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_Leaderboard_CODEX",
+     "pos": [
+      22.306,
+      0.3,
+      -25.66
+     ],
+     "yaw": -41.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_Brainropedia",
+     "pos": [
+      -28.579,
+      0.3,
+      -16.5
+     ],
+     "yaw": 60.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_RebirthPortal",
+     "pos": [
+      -29.445,
+      0.3,
+      17.0
+     ],
+     "yaw": 120.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_ShopStand",
+     "pos": [
+      -0.0,
+      0.3,
+      36.0
+     ],
+     "yaw": 180.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_GiantMonitor",
+     "pos": [
+      30.311,
+      0.3,
+      17.5
+     ],
+     "yaw": 240.0,
+     "tilt": 0.0,
+     "scale": 0.9
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      45.664,
+      0.0,
+      -8.052
+     ],
+     "yaw": 187.04,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      40.604,
+      0.0,
+      -23.443
+     ],
+     "yaw": 279.28,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      30.031,
+      0.0,
+      -35.789
+     ],
+     "yaw": 292.04,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree3",
+     "pos": [
+      15.25,
+      0.0,
+      -41.898
+     ],
+     "yaw": 147.62,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      0.0,
+      0.0,
+      -47.33
+     ],
+     "yaw": 233.63,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      -16.144,
+      0.0,
+      -44.356
+     ],
+     "yaw": 60.75,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      -29.509,
+      0.0,
+      -35.167
+     ],
+     "yaw": 128.77,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree3",
+     "pos": [
+      -39.951,
+      0.0,
+      -23.066
+     ],
+     "yaw": 266.62,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      -43.863,
+      0.0,
+      -7.734
+     ],
+     "yaw": 158.02,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      -44.65,
+      0.0,
+      7.873
+     ],
+     "yaw": 429.88,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      -40.528,
+      0.0,
+      23.399
+     ],
+     "yaw": 177.46,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree3",
+     "pos": [
+      -30.141,
+      0.0,
+      35.921
+     ],
+     "yaw": 189.96,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      -15.853,
+      0.0,
+      43.557
+     ],
+     "yaw": 205.61,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      -0.0,
+      0.0,
+      44.505
+     ],
+     "yaw": 493.71,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      15.435,
+      0.0,
+      42.407
+     ],
+     "yaw": 277.57,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree3",
+     "pos": [
+      30.499,
+      0.0,
+      36.347
+     ],
+     "yaw": 534.07,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      39.29,
+      0.0,
+      22.684
+     ],
+     "yaw": 586.13,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree1",
+     "pos": [
+      45.417,
+      0.0,
+      8.008
+     ],
+     "yaw": 504.02,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      38.478,
+      0.0,
+      -15.546
+     ],
+     "yaw": -28.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      33.143,
+      0.0,
+      -24.975
+     ],
+     "yaw": 27.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush0",
+     "pos": [
+      25.55,
+      0.0,
+      -32.702
+     ],
+     "yaw": 82.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush0",
+     "pos": [
+      5.776,
+      0.0,
+      -41.096
+     ],
+     "yaw": 192.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      -5.058,
+      0.0,
+      -41.191
+     ],
+     "yaw": 247.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      -15.546,
+      0.0,
+      -38.478
+     ],
+     "yaw": 302.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush1",
+     "pos": [
+      -32.702,
+      0.0,
+      -25.55
+     ],
+     "yaw": 412.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush0",
+     "pos": [
+      -38.201,
+      0.0,
+      -16.215
+     ],
+     "yaw": 467.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      -41.096,
+      0.0,
+      -5.776
+     ],
+     "yaw": 522.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush0",
+     "pos": [
+      -38.478,
+      0.0,
+      15.546
+     ],
+     "yaw": 632.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush1",
+     "pos": [
+      -33.143,
+      0.0,
+      24.975
+     ],
+     "yaw": 687.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush0",
+     "pos": [
+      -25.55,
+      0.0,
+      32.702
+     ],
+     "yaw": 742.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      -5.776,
+      0.0,
+      41.096
+     ],
+     "yaw": 852.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush0",
+     "pos": [
+      5.058,
+      0.0,
+      41.191
+     ],
+     "yaw": 907.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush1",
+     "pos": [
+      15.546,
+      0.0,
+      38.478
+     ],
+     "yaw": 962.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush1",
+     "pos": [
+      32.702,
+      0.0,
+      25.55
+     ],
+     "yaw": 1072.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bush2",
+     "pos": [
+      38.201,
+      0.0,
+      16.215
+     ],
+     "yaw": 1127.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_PixelBush0",
+     "pos": [
+      41.096,
+      0.0,
+      5.776
+     ],
+     "yaw": 1182.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      43.458,
+      0.0,
+      6.883
+     ],
+     "yaw": -99.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      43.458,
+      0.0,
+      -6.883
+     ],
+     "yaw": -81.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      27.69,
+      0.0,
+      -34.194
+     ],
+     "yaw": -39.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      15.768,
+      0.0,
+      -41.078
+     ],
+     "yaw": -21.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -15.768,
+      0.0,
+      -41.078
+     ],
+     "yaw": 21.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -27.69,
+      0.0,
+      -34.194
+     ],
+     "yaw": 39.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -43.458,
+      0.0,
+      -6.883
+     ],
+     "yaw": 81.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -43.458,
+      0.0,
+      6.883
+     ],
+     "yaw": 99.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -27.69,
+      0.0,
+      34.194
+     ],
+     "yaw": 141.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      -15.768,
+      0.0,
+      41.078
+     ],
+     "yaw": 159.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      15.768,
+      0.0,
+      41.078
+     ],
+     "yaw": 201.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_WifiLamp",
+     "pos": [
+      27.69,
+      0.0,
+      34.194
+     ],
+     "yaw": 219.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bench",
+     "pos": [
+      -16.059,
+      0.3,
+      -17.835
+     ],
+     "yaw": 42.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bench",
+     "pos": [
+      -23.476,
+      0.3,
+      4.99
+     ],
+     "yaw": 102.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Bench",
+     "pos": [
+      16.059,
+      0.3,
+      17.835
+     ],
+     "yaw": 222.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_HubBottom",
+     "pos": [
+      0.0,
+      -5.0,
+      -0.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_DataFall_cyan",
+     "pos": [
+      13.07,
+      -1.0,
+      -48.779
+     ],
+     "yaw": -15.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_DataFall_cyan",
+     "pos": [
+      -48.779,
+      -1.0,
+      13.07
+     ],
+     "yaw": 105.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Island_DataFall_cyan",
+     "pos": [
+      35.709,
+      -1.0,
+      35.709
+     ],
+     "yaw": 225.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    }
+   ],
+   "bboxCenter": [
+    0.0,
+    -2.295,
+    -0.0
+   ],
+   "bboxSize": [
+    100.8,
+    5.41,
+    100.8
+   ],
+   "triangles": 11830,
+   "parts": 9,
+   "brainrotSpots": [
+    {
+     "pos": [
+      -10.324,
+      0.45,
+      14.745
+     ],
+     "yaw": 295.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      9.5,
+      0.45,
+      16.454
+     ],
+     "yaw": 397.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      18.794,
+      0.45,
+      -6.84
+     ],
+     "yaw": 94.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      -16.914,
+      0.45,
+      -6.156
+     ],
+     "yaw": 271.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      -1.917,
+      0.45,
+      -21.916
+     ],
+     "yaw": 183.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      -3.619,
+      0.45,
+      25.747
+     ],
+     "yaw": 327.0,
+     "scale": 1.0
+    }
+   ]
+  },
+  "Struct_Bridge62": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.7,
+    -0.0
+   ],
+   "bboxSize": [
+    8.12,
+    3.0,
+    62.5
+   ],
+   "triangles": 2976,
+   "parts": 29
+  },
+  "Sky_PixelCloud0": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    -1.1,
+    2.2,
+    -0.0
+   ],
+   "bboxSize": [
+    22.0,
+    6.6,
+    6.6
+   ],
+   "triangles": 5184,
+   "parts": 2
+  },
+  "Sky_PixelCloud1": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    -1.1,
+    2.2,
+    -0.0
+   ],
+   "bboxSize": [
+    22.0,
+    6.6,
+    6.6
+   ],
+   "triangles": 4988,
+   "parts": 2
+  },
+  "Sky_PixelCloud2": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.2,
+    -0.0
+   ],
+   "bboxSize": [
+    24.2,
+    6.6,
+    6.6
+   ],
+   "triangles": 5184,
+   "parts": 2
+  },
+  "Sky_Browser0": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.058
+   ],
+   "bboxSize": [
+    16.0,
+    11.0,
+    0.835
+   ],
+   "triangles": 1188,
+   "parts": 7
+  },
+  "Sky_Browser1": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.058
+   ],
+   "bboxSize": [
+    16.0,
+    11.0,
+    0.835
+   ],
+   "triangles": 1188,
+   "parts": 7
+  },
+  "Sky_Browser2": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.058
+   ],
+   "bboxSize": [
+    16.0,
+    11.0,
+    0.835
+   ],
+   "triangles": 1188,
+   "parts": 7
+  },
+  "Sky_Browser3": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.058
+   ],
+   "bboxSize": [
+    16.0,
+    11.0,
+    0.835
+   ],
+   "triangles": 1188,
+   "parts": 7
+  },
+  "Icon_Heart": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    -0.349,
+    0.2
+   ],
+   "bboxSize": [
+    4.398,
+    3.968,
+    1.4
+   ],
+   "triangles": 1200,
+   "parts": 2
+  },
+  "Icon_Play": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.175
+   ],
+   "bboxSize": [
+    4.4,
+    3.1,
+    1.25
+   ],
+   "triangles": 860,
+   "parts": 2
+  },
+  "Icon_Cursor": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    1.212,
+    -1.998,
+    -0.0
+   ],
+   "bboxSize": [
+    2.424,
+    3.886,
+    0.6
+   ],
+   "triangles": 384,
+   "parts": 2
+  },
+  "Icon_Wifi": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    -0.01,
+    -0.0
+   ],
+   "bboxSize": [
+    3.903,
+    3.14,
+    0.76
+   ],
+   "triangles": 368,
+   "parts": 1
+  },
+  "Icon_Like": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    0.0,
+    0.125
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    1.05
+   ],
+   "triangles": 548,
+   "parts": 2
+  },
+  "Icon_Emoji": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    -0.0,
+    0.0,
+    0.018
+   ],
+   "bboxSize": [
+    3.802,
+    4.0,
+    2.765
+   ],
+   "triangles": 584,
+   "parts": 3
+  },
+  "Icon_Loading": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    -0.1,
+    -0.1,
+    -0.0
+   ],
+   "bboxSize": [
+    4.3,
+    4.5,
+    1.2
+   ],
+   "triangles": 640,
+   "parts": 1
+  },
+  "Icon_At": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    -0.001,
+    -0.358,
+    -0.0
+   ],
+   "bboxSize": [
+    3.597,
+    3.476,
+    1.0
+   ],
+   "triangles": 552,
+   "parts": 1
+  },
+  "Icon_Bell": {
+   "category": "Sky",
+   "children": [],
+   "bboxCenter": [
+    0.167,
+    0.45,
+    -0.0
+   ],
+   "bboxSize": [
+    3.366,
+    3.2,
+    3.031
+   ],
+   "triangles": 506,
+   "parts": 4
+  },
+  "Island_MiniIsland": {
+   "category": "Islands",
+   "children": [
+    {
+     "asset": "Prop_Tree0",
+     "pos": [
+      -8.0,
+      0.0,
+      -4.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Prop_Tree2",
+     "pos": [
+      9.0,
+      0.0,
+      6.0
+     ],
+     "yaw": 120.0,
+     "tilt": 0.0,
+     "scale": 1.2
+    },
+    {
+     "asset": "Prop_Crystal0",
+     "pos": [
+      2.0,
+      0.0,
+      -10.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 2.0
+    }
+   ],
+   "bboxCenter": [
+    0.0,
+    -2.5,
+    -0.0
+   ],
+   "bboxSize": [
+    60.8,
+    5.0,
+    60.8
+   ],
+   "triangles": 4096,
+   "parts": 3
+  }
+ },
+ "root": [
+  {
+   "asset": "Hub_HubIsland",
+   "pos": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": 0.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    156.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": -90.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    78.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": -90.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    78.0,
+    0.0,
+    -135.1
+   ],
+   "yaw": -30.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    39.0,
+    0.0,
+    -67.55
+   ],
+   "yaw": -30.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    -78.0,
+    0.0,
+    -135.1
+   ],
+   "yaw": 30.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    -39.0,
+    0.0,
+    -67.55
+   ],
+   "yaw": 30.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    -156.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": 90.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    -78.0,
+    0.0,
+    -0.0
+   ],
+   "yaw": 90.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    -78.0,
+    0.0,
+    135.1
+   ],
+   "yaw": 150.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    -39.0,
+    0.0,
+    67.55
+   ],
+   "yaw": 150.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Plot_PlayerPlot",
+   "pos": [
+    78.0,
+    0.0,
+    135.1
+   ],
+   "yaw": 210.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Struct_Bridge62",
+   "pos": [
+    39.0,
+    0.0,
+    67.55
+   ],
+   "yaw": 210.0,
+   "tilt": 0.0,
+   "scale": 1.0
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    251.764,
+    61.653,
+    -283.037
+   ],
+   "yaw": 91.82,
+   "tilt": 0.0,
+   "scale": 2.193
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    -309.508,
+    64.647,
+    -102.152
+   ],
+   "yaw": 33.79,
+   "tilt": 0.0,
+   "scale": 1.445
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    136.329,
+    61.474,
+    229.395
+   ],
+   "yaw": 0.76,
+   "tilt": 0.0,
+   "scale": 2.113
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    -38.145,
+    83.432,
+    208.302
+   ],
+   "yaw": 324.51,
+   "tilt": 0.0,
+   "scale": 1.449
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    292.408,
+    82.698,
+    -47.129
+   ],
+   "yaw": 137.23,
+   "tilt": 0.0,
+   "scale": 1.747
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    -139.216,
+    -3.397,
+    -74.382
+   ],
+   "yaw": 157.64,
+   "tilt": 0.0,
+   "scale": 2.193
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    22.682,
+    -3.746,
+    -211.119
+   ],
+   "yaw": 165.46,
+   "tilt": 0.0,
+   "scale": 1.864
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    372.726,
+    36.775,
+    -50.609
+   ],
+   "yaw": 231.23,
+   "tilt": 0.0,
+   "scale": 1.697
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    381.708,
+    -15.493,
+    19.106
+   ],
+   "yaw": 119.77,
+   "tilt": 0.0,
+   "scale": 2.554
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    -98.143,
+    20.653,
+    390.701
+   ],
+   "yaw": 298.81,
+   "tilt": 0.0,
+   "scale": 2.472
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    -101.286,
+    75.897,
+    -291.554
+   ],
+   "yaw": 304.63,
+   "tilt": 0.0,
+   "scale": 2.208
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    -135.211,
+    -0.871,
+    84.27
+   ],
+   "yaw": 287.07,
+   "tilt": 0.0,
+   "scale": 2.063
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    138.83,
+    54.365,
+    -263.884
+   ],
+   "yaw": 242.81,
+   "tilt": 0.0,
+   "scale": 2.0
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    -266.255,
+    63.413,
+    -107.866
+   ],
+   "yaw": 187.54,
+   "tilt": 0.0,
+   "scale": 2.029
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    -157.638,
+    -24.782,
+    -10.469
+   ],
+   "yaw": 253.22,
+   "tilt": 0.0,
+   "scale": 2.973
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    -213.855,
+    -9.558,
+    141.214
+   ],
+   "yaw": 180.81,
+   "tilt": 0.0,
+   "scale": 2.971
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    37.305,
+    73.235,
+    293.334
+   ],
+   "yaw": 83.58,
+   "tilt": 0.0,
+   "scale": 2.222
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    292.184,
+    25.096,
+    90.924
+   ],
+   "yaw": 96.94,
+   "tilt": 0.0,
+   "scale": 2.277
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    145.95,
+    64.039,
+    40.785
+   ],
+   "yaw": 295.37,
+   "tilt": 0.0,
+   "scale": 2.818
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    -22.841,
+    32.241,
+    367.759
+   ],
+   "yaw": 202.09,
+   "tilt": 0.0,
+   "scale": 2.082
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    361.242,
+    38.4,
+    -132.869
+   ],
+   "yaw": 71.94,
+   "tilt": 0.0,
+   "scale": 2.208
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    -245.193,
+    11.529,
+    -23.676
+   ],
+   "yaw": 193.85,
+   "tilt": 0.0,
+   "scale": 2.398
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    -208.522,
+    -26.643,
+    177.285
+   ],
+   "yaw": 82.66,
+   "tilt": 0.0,
+   "scale": 1.684
+  },
+  {
+   "asset": "Sky_PixelCloud2",
+   "pos": [
+    -330.228,
+    65.813,
+    192.964
+   ],
+   "yaw": 286.96,
+   "tilt": 0.0,
+   "scale": 2.706
+  },
+  {
+   "asset": "Sky_PixelCloud0",
+   "pos": [
+    -12.24,
+    50.774,
+    -377.072
+   ],
+   "yaw": 29.96,
+   "tilt": 0.0,
+   "scale": 1.427
+  },
+  {
+   "asset": "Sky_PixelCloud1",
+   "pos": [
+    352.53,
+    -0.053,
+    -32.324
+   ],
+   "yaw": 39.42,
+   "tilt": 0.0,
+   "scale": 2.4
+  },
+  {
+   "asset": "Sky_Browser0",
+   "pos": [
+    236.602,
+    34.578,
+    12.862
+   ],
+   "yaw": 86.89,
+   "tilt": 0.0,
+   "scale": 2.727
+  },
+  {
+   "asset": "Sky_Browser1",
+   "pos": [
+    224.238,
+    67.695,
+    -126.16
+   ],
+   "yaw": 119.36,
+   "tilt": 0.0,
+   "scale": 2.655
+  },
+  {
+   "asset": "Sky_Browser2",
+   "pos": [
+    101.929,
+    26.418,
+    -257.97
+   ],
+   "yaw": 158.44,
+   "tilt": 0.0,
+   "scale": 2.587
+  },
+  {
+   "asset": "Sky_Browser3",
+   "pos": [
+    -70.324,
+    31.526,
+    -238.659
+   ],
+   "yaw": 196.42,
+   "tilt": 0.0,
+   "scale": 3.1
+  },
+  {
+   "asset": "Sky_Browser0",
+   "pos": [
+    -203.509,
+    61.339,
+    -146.763
+   ],
+   "yaw": 234.2,
+   "tilt": 0.0,
+   "scale": 3.017
+  },
+  {
+   "asset": "Sky_Browser1",
+   "pos": [
+    -228.552,
+    33.788,
+    -38.589
+   ],
+   "yaw": 260.42,
+   "tilt": 0.0,
+   "scale": 2.919
+  },
+  {
+   "asset": "Sky_Browser2",
+   "pos": [
+    -262.267,
+    65.691,
+    146.603
+   ],
+   "yaw": 299.2,
+   "tilt": 0.0,
+   "scale": 2.745
+  },
+  {
+   "asset": "Sky_Browser3",
+   "pos": [
+    -131.075,
+    72.869,
+    300.191
+   ],
+   "yaw": 336.41,
+   "tilt": 0.0,
+   "scale": 2.717
+  },
+  {
+   "asset": "Sky_Browser0",
+   "pos": [
+    63.636,
+    48.694,
+    287.902
+   ],
+   "yaw": 372.46,
+   "tilt": 0.0,
+   "scale": 2.776
+  },
+  {
+   "asset": "Sky_Browser1",
+   "pos": [
+    225.915,
+    28.527,
+    186.727
+   ],
+   "yaw": 410.42,
+   "tilt": 0.0,
+   "scale": 2.499
+  },
+  {
+   "asset": "Icon_Heart",
+   "pos": [
+    230.196,
+    52.255,
+    47.803
+   ],
+   "yaw": 55.17,
+   "tilt": -13.8,
+   "scale": 2.085
+  },
+  {
+   "asset": "Icon_Play",
+   "pos": [
+    76.671,
+    77.572,
+    94.991
+   ],
+   "yaw": 23.29,
+   "tilt": -2.37,
+   "scale": 2.188
+  },
+  {
+   "asset": "Icon_Cursor",
+   "pos": [
+    -5.88,
+    50.094,
+    143.114
+   ],
+   "yaw": -25.42,
+   "tilt": -7.76,
+   "scale": 1.367
+  },
+  {
+   "asset": "Icon_Wifi",
+   "pos": [
+    235.409,
+    41.517,
+    -12.549
+   ],
+   "yaw": 107.69,
+   "tilt": 12.32,
+   "scale": 1.303
+  },
+  {
+   "asset": "Icon_Like",
+   "pos": [
+    106.045,
+    62.811,
+    229.086
+   ],
+   "yaw": 17.54,
+   "tilt": 12.28,
+   "scale": 2.17
+  },
+  {
+   "asset": "Icon_Emoji",
+   "pos": [
+    110.673,
+    78.951,
+    -205.67
+   ],
+   "yaw": 139.36,
+   "tilt": -0.69,
+   "scale": 1.453
+  },
+  {
+   "asset": "Icon_Loading",
+   "pos": [
+    -46.434,
+    55.119,
+    154.968
+   ],
+   "yaw": -40.67,
+   "tilt": -13.81,
+   "scale": 1.852
+  },
+  {
+   "asset": "Icon_At",
+   "pos": [
+    -57.775,
+    66.966,
+    -83.029
+   ],
+   "yaw": 185.46,
+   "tilt": -6.13,
+   "scale": 2.183
+  },
+  {
+   "asset": "Icon_Bell",
+   "pos": [
+    -90.127,
+    44.177,
+    -40.537
+   ],
+   "yaw": 251.58,
+   "tilt": -5.6,
+   "scale": 1.65
+  },
+  {
+   "asset": "Icon_Heart",
+   "pos": [
+    -60.285,
+    59.992,
+    102.849
+   ],
+   "yaw": -56.6,
+   "tilt": 14.09,
+   "scale": 2.113
+  },
+  {
+   "asset": "Icon_Play",
+   "pos": [
+    -106.618,
+    75.987,
+    -208.664
+   ],
+   "yaw": 235.25,
+   "tilt": -8.54,
+   "scale": 1.311
+  },
+  {
+   "asset": "Icon_Cursor",
+   "pos": [
+    99.525,
+    53.11,
+    -11.357
+   ],
+   "yaw": 103.58,
+   "tilt": 1.29,
+   "scale": 2.18
+  },
+  {
+   "asset": "Icon_Wifi",
+   "pos": [
+    215.767,
+    53.564,
+    18.279
+   ],
+   "yaw": 96.45,
+   "tilt": -7.23,
+   "scale": 1.862
+  },
+  {
+   "asset": "Icon_Like",
+   "pos": [
+    44.994,
+    73.508,
+    -189.626
+   ],
+   "yaw": 169.15,
+   "tilt": -7.61,
+   "scale": 1.507
+  },
+  {
+   "asset": "Icon_Emoji",
+   "pos": [
+    117.099,
+    75.296,
+    53.569
+   ],
+   "yaw": 40.3,
+   "tilt": 14.5,
+   "scale": 1.481
+  },
+  {
+   "asset": "Icon_Loading",
+   "pos": [
+    -60.715,
+    79.42,
+    144.676
+   ],
+   "yaw": -25.89,
+   "tilt": 4.3,
+   "scale": 1.852
+  },
+  {
+   "asset": "Icon_At",
+   "pos": [
+    19.915,
+    43.387,
+    -204.124
+   ],
+   "yaw": 200.87,
+   "tilt": -5.8,
+   "scale": 1.59
+  },
+  {
+   "asset": "Icon_Bell",
+   "pos": [
+    117.202,
+    48.519,
+    -211.951
+   ],
+   "yaw": 140.69,
+   "tilt": 10.41,
+   "scale": 1.517
+  },
+  {
+   "asset": "Icon_Heart",
+   "pos": [
+    9.872,
+    73.645,
+    179.771
+   ],
+   "yaw": 26.75,
+   "tilt": -4.97,
+   "scale": 1.503
+  },
+  {
+   "asset": "Icon_Play",
+   "pos": [
+    -86.434,
+    51.649,
+    -94.486
+   ],
+   "yaw": 225.11,
+   "tilt": 2.88,
+   "scale": 1.779
+  },
+  {
+   "asset": "Icon_Cursor",
+   "pos": [
+    121.241,
+    78.172,
+    134.119
+   ],
+   "yaw": 26.82,
+   "tilt": -7.69,
+   "scale": 1.22
+  },
+  {
+   "asset": "Icon_Wifi",
+   "pos": [
+    65.964,
+    62.047,
+    56.831
+   ],
+   "yaw": 23.59,
+   "tilt": -12.87,
+   "scale": 1.751
+  },
+  {
+   "asset": "Icon_Like",
+   "pos": [
+    53.797,
+    42.928,
+    -41.31
+   ],
+   "yaw": 102.03,
+   "tilt": -6.28,
+   "scale": 1.835
+  },
+  {
+   "asset": "Icon_Emoji",
+   "pos": [
+    144.663,
+    73.14,
+    162.581
+   ],
+   "yaw": 59.19,
+   "tilt": 10.88,
+   "scale": 1.693
+  },
+  {
+   "asset": "Icon_Loading",
+   "pos": [
+    -98.779,
+    71.276,
+    -154.095
+   ],
+   "yaw": 191.91,
+   "tilt": 8.85,
+   "scale": 1.701
+  },
+  {
+   "asset": "Icon_At",
+   "pos": [
+    -125.331,
+    48.949,
+    -120.924
+   ],
+   "yaw": 200.65,
+   "tilt": -9.8,
+   "scale": 2.149
+  },
+  {
+   "asset": "Icon_Bell",
+   "pos": [
+    98.735,
+    75.631,
+    -55.663
+   ],
+   "yaw": 135.99,
+   "tilt": 9.65,
+   "scale": 2.185
+  },
+  {
+   "asset": "Icon_Heart",
+   "pos": [
+    -225.372,
+    58.311,
+    96.119
+   ],
+   "yaw": -77.72,
+   "tilt": 0.43,
+   "scale": 1.307
+  },
+  {
+   "asset": "Icon_Play",
+   "pos": [
+    -36.762,
+    73.111,
+    -214.272
+   ],
+   "yaw": 214.9,
+   "tilt": 11.81,
+   "scale": 1.493
+  },
+  {
+   "asset": "Icon_Cursor",
+   "pos": [
+    193.496,
+    43.667,
+    -15.076
+   ],
+   "yaw": 72.96,
+   "tilt": -14.05,
+   "scale": 2.11
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    311.969,
+    0.193,
+    -159.348
+   ],
+   "yaw": 302.66,
+   "tilt": 0.0,
+   "scale": 0.386
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    29.02,
+    -31.092,
+    -327.677
+   ],
+   "yaw": 56.84,
+   "tilt": 0.0,
+   "scale": 0.315
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    -232.823,
+    -27.371,
+    -229.297
+   ],
+   "yaw": 346.82,
+   "tilt": 0.0,
+   "scale": 0.26
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    -311.914,
+    -12.931,
+    43.459
+   ],
+   "yaw": 163.19,
+   "tilt": 0.0,
+   "scale": 0.378
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    -179.58,
+    -27.102,
+    232.613
+   ],
+   "yaw": 232.72,
+   "tilt": 0.0,
+   "scale": 0.254
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    74.914,
+    -36.884,
+    308.083
+   ],
+   "yaw": 49.78,
+   "tilt": 0.0,
+   "scale": 0.303
+  },
+  {
+   "asset": "Island_MiniIsland",
+   "pos": [
+    247.612,
+    1.447,
+    142.947
+   ],
+   "yaw": 144.39,
+   "tilt": 0.0,
+   "scale": 0.31
+  }
+ ],
+ "dataSea": {
+  "y": -170,
+  "radius": 3000,
+  "color": "1a0f4d",
+  "grid": "22e4ff"
+ }
+}
