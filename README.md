@@ -13,7 +13,9 @@ Le **système de création des Brainrots** et une **salle d'exposition** pour ju
 - 4 000 fiches de Brainropedia possibles (corps × tête × accessoire)
 - Rareté Impossible = 1 chance sur 1 000
 
-L'usine, les machines, la fusion, la mutation, le rebirth, le Codex et les classements arrivent ensuite (voir le plan).
+Le **Monde 1 « Internet Dimension »** est modélisé dans Blender (hub, 6 parcelles, usine héritée, 9 machines) : voir `assets/world1/README.md` pour l'importer dans Studio.
+
+La logique de l'usine, des machines, la fusion, la mutation, le rebirth, le Codex et les classements arrivent ensuite (voir le plan).
 
 ## Tester dans Roblox Studio (sans rien installer d'autre)
 
