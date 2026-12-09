@@ -17,9 +17,10 @@ L'usine, les machines, la fusion, la mutation, le rebirth, le Codex et les class
 
 ## Tester dans Roblox Studio (sans rien installer d'autre)
 
-1. Télécharge le fichier `BrainrotFactory.rbxlx` (joint dans le fil du projet, ou fabrique-le avec `python3 tools/build_place.py`, il apparaît dans `build/`).
-2. Double-clique dessus : Roblox Studio l'ouvre.
-3. Clique sur **Play** (ou F5).
+1. Télécharge `BrainrotFactory.rbxlx` et `BrainrotAssets.fbx` (joints dans le fil du projet, ou fabrique-les : `python3 tools/build_place.py` et `python blender/export_roblox.py`, ils apparaissent dans `build/`).
+2. Double-clique sur `BrainrotFactory.rbxlx` : Roblox Studio l'ouvre.
+3. Importe les modèles Blender : onglet **Accueil** (ou Fichier) > **Importer 3D**, choisis `BrainrotAssets.fbx`, puis **Importer**. Un modèle `BrainrotAssets` apparaît dans Workspace ; le jeu le range tout seul dans ReplicatedStorage. Sans cette étape, le jeu affiche les anciennes formes simples.
+4. Clique sur **Play** (ou F5).
 4. Tu apparais devant la vitrine :
    - rangée du fond : un Brainrot de chaque rareté, de Commun à Impossible ;
    - 18 Brainrots tirés au hasard devant ;
@@ -44,5 +45,6 @@ rojo build -o BrainrotFactory.rbxlx
 | `src/server/init.server.luau` | Salle d'exposition (temporaire) |
 | `preview/index.html` | Aperçu web (three.js) qui lit le même catalogue |
 | `tools/build_place.py` | Construit le `.rbxlx` sans Rojo |
+| `blender/` | Modélisation Blender par script : pièces, rendus, export FBX + `BrainrotMeshes.json` |
 
 Ajouter une pièce = ajouter une entrée dans `BrainrotCatalog.json`. Remplacer les formes simples par un vrai modèle 3D = déposer un Model nommé comme l'id (ex. `Shark`) dans `ReplicatedStorage/BrainrotAssets/Bodies` (ou `Heads`, `Accessories`).

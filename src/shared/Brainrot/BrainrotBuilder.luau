@@ -1,12 +1,14 @@
 -- BrainrotBuilder : transforme les données d'un Brainrot en Model 3D Roblox.
--- Les formes viennent de BrainrotCatalog.json (pièces simples : Block, Ball, Cylinder, Wedge).
--- Plus tard, un artiste pourra remplacer une pièce par un vrai modèle :
--- il suffit de placer un Model dans ReplicatedStorage.BrainrotAssets.Bodies/Heads/Accessories
--- avec le même nom que l'id (ex : "Shark"). Le builder l'utilisera à la place des formes.
+-- Deux modes :
+--  1. Modèles Blender (prioritaire) : si le fichier BrainrotAssets.fbx a été importé dans Studio
+--     (modèle "BrainrotAssets" dans ReplicatedStorage ou Workspace), chaque morceau est cloné et placé
+--     grâce à BrainrotMeshes.json (positions, tailles, couleurs, sockets), généré par blender/export_roblox.py.
+--  2. Formes simples (secours) : décrites dans BrainrotCatalog.json, si les modèles ne sont pas importés.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = require(script.Parent.Catalog)
+local Meshes = require(script.Parent.Parent.Data.BrainrotMeshes)
 
 local Builder = {}
 
@@ -78,18 +80,98 @@ local function buildParts(parts, parent: Instance, primary: Color3, primaryMater
 	return first
 end
 
-local function tryCustomAsset(folderName: string, id: string, parent: Instance, origin: CFrame, scale: number): boolean
-	local assets = ReplicatedStorage:FindFirstChild("BrainrotAssets")
-	local folder = assets and assets:FindFirstChild(folderName)
-	local template = folder and folder:FindFirstChild(id)
-	if template and template:IsA("Model") then
-		local clone = template:Clone()
-		clone:ScaleTo(scale)
-		clone:PivotTo(origin)
-		clone.Parent = parent
-		return true
+-- Index des morceaux importés depuis Blender : nom -> MeshPart modèle
+local meshIndex: { [string]: MeshPart }? = nil
+
+local function getAssetsRoot(): Instance?
+	local root = ReplicatedStorage:FindFirstChild("BrainrotAssets")
+	if not root then
+		-- Importé dans Workspace par erreur ? On le range nous-mêmes.
+		local inWorkspace = workspace:FindFirstChild("BrainrotAssets")
+		if inWorkspace then
+			inWorkspace.Parent = ReplicatedStorage
+			root = inWorkspace
+		end
 	end
-	return false
+	return root
+end
+
+local function getMeshIndex(): { [string]: MeshPart }
+	if meshIndex and next(meshIndex) then
+		return meshIndex
+	end
+	local index = {}
+	local root = getAssetsRoot()
+	if root then
+		for _, d in root:GetDescendants() do
+			if d:IsA("MeshPart") then
+				index[d.Name] = d
+			end
+		end
+	end
+	meshIndex = index
+	return index
+end
+
+function Builder.hasMeshes(): boolean
+	return next(getMeshIndex()) ~= nil
+end
+
+local function hasAllPieces(entry): boolean
+	local index = getMeshIndex()
+	if not entry then
+		return false
+	end
+	for _, piece in entry.pieces do
+		if not index[piece.name] then
+			return false
+		end
+	end
+	return true
+end
+
+local MESH_FIX = CFrame.Angles(0, math.rad(Meshes.meshRotationY or 0), 0)
+
+local function placePieces(entry, parent: Instance, origin: CFrame, scale: number, primaryColor: Color3?, primaryMaterial: Enum.Material?)
+	local index = getMeshIndex()
+	local first
+	for _, piece in entry.pieces do
+		local part = index[piece.name]:Clone()
+		for _, child in part:GetChildren() do
+			if child:IsA("SurfaceAppearance") then
+				child:Destroy()
+			end
+		end
+		part.TextureID = ""
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.Size = Vector3.new(piece.size[1], piece.size[2], piece.size[3]) * scale
+		part.CFrame = origin * CFrame.new(v3(piece.offset) * scale) * MESH_FIX
+		local mat = Enum.Material[piece.material] or Enum.Material.SmoothPlastic
+		part.Material = mat
+		part.Color = Color3.fromHex(piece.color)
+		if piece.material == "Glass" then
+			part.Transparency = 0.25
+		end
+		if piece.primary and primaryColor then
+			part.Color = primaryColor
+			if primaryMaterial then
+				part.Material = primaryMaterial
+			end
+		end
+		part.Parent = parent
+		first = first or (if piece.primary then part else nil)
+	end
+	return first or parent:FindFirstChildWhichIsA("BasePart")
+end
+
+local function socketCF(base: CFrame, sockets, name: string, scale: number): CFrame
+	local s = sockets and sockets[name]
+	if not s then
+		return base
+	end
+	return base * CFrame.new(v3(s) * scale)
 end
 
 local function buildLegs(legs, parent: Instance, primary: Color3, origin: CFrame, scale: number)
@@ -258,49 +340,69 @@ function Builder.build(brainrot, cframe: CFrame?): Model
 	local bodyColor = if color.hex then Color3.fromHex(color.hex) else Color3.fromHex(body.base)
 	local bodyMaterial = if color.material then Enum.Material[color.material] else nil
 
-	-- Corps
+	local bodyMesh = Meshes.Bodies[body.id]
+	local headMesh = Meshes.Heads[head.id]
+	local accMesh = Meshes.Accessories[acc.id]
+	local useMeshes = hasAllPieces(bodyMesh) and hasAllPieces(headMesh) and hasAllPieces(accMesh)
+
 	local bodyFolder = Instance.new("Model")
 	bodyFolder.Name = "Body"
 	bodyFolder.Parent = model
-	local mainPart
-	if not tryCustomAsset("Bodies", body.id, bodyFolder, origin, scale) then
-		mainPart = buildParts(body.parts, bodyFolder, bodyColor, bodyMaterial, origin, scale)
-		buildLegs(body.legs, bodyFolder, bodyColor, origin, scale)
-	end
-
-	-- Tête (posée sur le cou du corps)
-	local neck = origin * CFrame.new(v3(body.neck) * scale)
 	local headFolder = Instance.new("Model")
 	headFolder.Name = "Head"
 	headFolder.Parent = model
-	if not tryCustomAsset("Heads", head.id, headFolder, neck, scale) then
+	local accFolder = Instance.new("Model")
+	accFolder.Name = "Accessory"
+	accFolder.Parent = model
+
+	local mainPart
+	local totalHeight
+	if useMeshes then
+		-- Modèles Blender
+		local variantColor = if color.hex then Color3.fromHex(color.hex) else nil
+		mainPart = placePieces(bodyMesh, bodyFolder, origin, scale, variantColor, bodyMaterial)
+		local hs = scale * (bodyMesh.headScale or 1)
+		local neck = socketCF(origin, bodyMesh.sockets, "neck", scale)
+		placePieces(headMesh, headFolder, neck, hs)
+		local anchorCF
+		if accMesh.anchor == "top" or accMesh.anchor == "face" then
+			anchorCF = socketCF(neck, headMesh.sockets, accMesh.anchor, hs)
+			placePieces(accMesh, accFolder, anchorCF, hs)
+		else
+			anchorCF = socketCF(origin, bodyMesh.sockets, accMesh.anchor, scale)
+			placePieces(accMesh, accFolder, anchorCF, scale)
+		end
+		local neckY = bodyMesh.sockets.neck and bodyMesh.sockets.neck[2] or 4
+		local topY = headMesh.sockets.top and headMesh.sockets.top[2] or 1
+		totalHeight = neckY * scale + topY * hs
+	else
+		-- Formes simples (secours)
+		mainPart = buildParts(body.parts, bodyFolder, bodyColor, bodyMaterial, origin, scale)
+		buildLegs(body.legs, bodyFolder, bodyColor, origin, scale)
+
+		local neck = origin * CFrame.new(v3(body.neck) * scale)
 		buildParts(head.parts, headFolder, Color3.fromHex(head.base), nil, neck, scale)
 		if head.eyes then
 			buildEyes(head.eyes, headFolder, neck, scale)
 		end
-	end
 
-	-- Accessoire (sur la tête, le visage, le dos ou la main)
-	local anchorCF
-	local xScale = 1
-	if acc.anchor == "top" then
-		anchorCF = neck * CFrame.new(0, head.top * scale, 0)
-	elseif acc.anchor == "face" then
-		local face = head.eyes or head.face
-		anchorCF = neck * CFrame.new(0, face.y * scale, face.z * scale)
-		if head.eyes then
-			xScale = head.eyes.spacing / 1.0
+		local anchorCF
+		local xScale = 1
+		if acc.anchor == "top" then
+			anchorCF = neck * CFrame.new(0, head.top * scale, 0)
+		elseif acc.anchor == "face" then
+			local face = head.eyes or head.face
+			anchorCF = neck * CFrame.new(0, face.y * scale, face.z * scale)
+			if head.eyes then
+				xScale = head.eyes.spacing / 1.0
+			end
+		elseif acc.anchor == "back" then
+			anchorCF = origin * CFrame.new(v3(body.back) * scale)
+		else -- "hand"
+			anchorCF = origin * CFrame.new(v3(body.hand) * scale)
 		end
-	elseif acc.anchor == "back" then
-		anchorCF = origin * CFrame.new(v3(body.back) * scale)
-	else -- "hand"
-		anchorCF = origin * CFrame.new(v3(body.hand) * scale)
-	end
-	local accFolder = Instance.new("Model")
-	accFolder.Name = "Accessory"
-	accFolder.Parent = model
-	if not tryCustomAsset("Accessories", acc.id, accFolder, anchorCF, scale) then
 		buildParts(acc.parts, accFolder, Color3.new(1, 1, 1), nil, anchorCF, scale, xScale)
+		totalHeight = (body.neck[2] + head.top) * scale
 	end
 
 	-- Effet
@@ -320,13 +422,14 @@ function Builder.build(brainrot, cframe: CFrame?): Model
 		highlight.Parent = model
 	end
 
-	local totalHeight = (body.neck[2] + head.top) * scale
 	addLabel(model, brainrot, rarity, totalHeight)
 
 	-- Données lisibles par les autres scripts
 	model:SetAttribute("BrainrotId", brainrot.Id)
 	model:SetAttribute("Rarity", brainrot.Rarity)
 	model:SetAttribute("CodexId", brainrot.CodexId)
+	model:SetAttribute("Height", totalHeight)
+	model:SetAttribute("UsesBlenderMeshes", useMeshes)
 
 	return model
 end

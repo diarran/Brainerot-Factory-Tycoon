@@ -16,6 +16,7 @@ def reset():
 
 
 _MATS = {}
+DETAIL = 1.0  # 1 = rendu, ~0.6 = export Roblox (moins de triangles)
 
 
 def mat(name, color, rough=0.45, metal=0.0, coat=0.0, emit=0.0, alpha=1.0, sss=0.0):
@@ -66,6 +67,7 @@ def _obj_from_bm(name, bm, material, coll):
 
 def sphere(name, material, loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), segs=32, rings=16, coll=None, fn=None):
     bm = bmesh.new()
+    segs, rings = max(8, int(segs * DETAIL)), max(6, int(rings * DETAIL))
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
     if fn:
         for v in bm.verts:
@@ -92,6 +94,7 @@ def box(name, material, loc=(0, 0, 0), size=(1, 1, 1), rot=(0, 0, 0), bevel=0.15
 
 def cylinder(name, material, loc=(0, 0, 0), r=0.5, depth=1, rot=(0, 0, 0), segs=32, r2=None, coll=None, bevel=0.0, fn=None):
     bm = bmesh.new()
+    segs = max(4, int(segs * DETAIL)) if segs > 8 else segs
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r, radius2=r if r2 is None else r2, depth=depth)
     if bevel:
         edges = [e for e in bm.edges if len(e.link_faces) == 2 and abs(e.calc_face_angle()) > 0.6]
