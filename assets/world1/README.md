@@ -19,7 +19,7 @@ Ces 6 fichiers sont l'export pour Roblox :
 3. Choisis `InternetWorld_Machines.fbx`. Dans la fenêtre de réglages, laisse tout par défaut
    (unité : **Studs**, « Import Only As Model » coché, « Merge Meshes » décoché), puis **Importer**.
 4. Recommence pour les 5 autres fichiers `.fbx`.
-5. Clique sur **Play** : le script `WorldLoader` range les imports dans `ServerStorage/WorldAssets`,
+5. Clique sur **Play** : le serveur (`src/server/Services/WorldService.luau`) range les imports dans `ServerStorage/WorldAssets`,
    applique les couleurs et matériaux (néons, verre, métal) et construit le hub, les 6 parcelles et le ciel.
 6. Enregistre le jeu (Ctrl+S) : les imports sont gardés, pas besoin de recommencer.
 
