@@ -90,7 +90,11 @@ local function prepareAsset(parts: { BasePart }, info: any)
 			p.Transparency = meta.transparency
 			p.CastShadow = meta.material ~= Enum.Material.Neon and meta.material ~= Enum.Material.Glass
 			local prefix = meta.role and string.match(meta.role, "^(%u+_)") or nil
-			p.CanCollide = not (prefix and NO_COLLIDE_ROLES[prefix]) and not NO_COLLIDE_CATEGORIES[info.category]
+			local small = math.max(p.Size.X, p.Size.Y, p.Size.Z) < 2.5
+			-- mobile : pas de collision ni de détection de contact sur les petites pièces de décor
+			p.CanCollide = not small and not (prefix and NO_COLLIDE_ROLES[prefix]) and not NO_COLLIDE_CATEGORIES[info.category]
+			p.CanTouch = p.CanCollide
+			p.CanQuery = p.CanCollide or prefix ~= nil
 			p.Name = meta.role or "Part"
 		end
 		p.Anchored = true

@@ -37,7 +37,7 @@ def brain(name, loc, s, c, color="#ff8fc8"):
         return v * k
     out = []
     for side in (-1, 1):
-        out.append(sphere(f"{name}_half{side}", m, (loc[0] + side * 0.52 * s, loc[1], loc[2]), (0.56 * s, 0.95 * s, 0.7 * s), segs=40, rings=24, coll=c, fn=bump))
+        out.append(sphere(f"{name}_half{side}", m, (loc[0] + side * 0.52 * s, loc[1], loc[2]), (0.56 * s, 0.95 * s, 0.7 * s), segs=40, rings=24, coll=c, fn=bump, lod=False))
     return out
 
 

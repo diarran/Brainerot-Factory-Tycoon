@@ -42,8 +42,11 @@ python3 blender/world/render_machines.py /tmp/machines.png 1600 48              
 python3 blender/world/export_roblox.py                                              # FBX + plan de placement
 ```
 
-## Poids (après allègement automatique à l'export)
+## Poids (version mobile)
 
-Environ 520 000 triangles par parcelle, 390 000 pour le hub, 4 millions pour tout le monde visible.
-Roblox réduit automatiquement le détail des objets lointains ; activer `Workspace.StreamingEnabled`
-est conseillé. Une passe d'optimisation dédiée au mobile est prévue une fois la direction validée.
+L'export utilise `WORLD_LOD=mobile` : les formes rondes et les textes ont un nombre de segments adapté à
+leur taille, les surfaces plates sont fusionnées et les grosses pièces sont un peu simplifiées.
+Résultat : environ 230 000 triangles par parcelle, 180 000 pour le hub, 1,8 million pour tout le monde
+(contre 520 000 / 390 000 / 4 millions avant), pour un rendu quasi identique.
+Les petites pièces de décor n'ont pas de collision. Conseillé dans Studio : `Workspace.StreamingEnabled = true`
+(propriété de Workspace, à cocher à la main) pour que les téléphones ne chargent que les îles proches.

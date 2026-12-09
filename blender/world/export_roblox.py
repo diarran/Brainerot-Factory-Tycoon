@@ -18,6 +18,7 @@ import sys
 import json
 import math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault("WORLD_LOD", "mobile")
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
@@ -28,7 +29,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_FBX = os.path.join(ROOT, "assets", "world1")
 OUT_LAYOUT = os.path.join(ROOT, "src", "shared", "World", "InternetWorldLayout.json")
 MAX_TRIS = 18000
-DECIMATE_RATIO = 0.35
+DECIMATE_RATIO = 0.6
 ROLE_PREFIXES = ("GLOW_", "SCREEN_", "OUT_", "IN_")
 CATEGORY = {"Machine": "Machines", "Struct": "Structures", "Prop": "Props", "Icon": "Sky", "Sky": "Sky",
             "Island": "Islands", "Plot": "Ground", "Hub": "Ground"}

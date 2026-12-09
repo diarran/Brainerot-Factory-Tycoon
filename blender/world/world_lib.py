@@ -14,8 +14,67 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
-from brainrot_lib import (mat, hex2rgb, sphere, box, cylinder, torus, tube,  # noqa: E402,F401
-                          subsurf, _obj_from_bm, cartoon_eye, sneaker)
+import brainrot_lib as _BL  # noqa: E402
+from brainrot_lib import (mat, hex2rgb, subsurf, _obj_from_bm, cartoon_eye, sneaker)  # noqa: E402,F401
+
+# ------------------------------------------------------------------ niveau de détail
+# WORLD_LOD=mobile (utilisé par export_roblox.py) : le nombre de segments des formes rondes
+# s'adapte à leur taille (≈ une arête tous les 0,9 stud), les biseaux et textes sont simplifiés.
+# WORLD_LOD=high (défaut, rendus) : détail maximal.
+LOD = os.environ.get("WORLD_LOD", "high")
+EDGE = 0.9
+
+
+def _adapt(radius, given, lo=8, hi=96):
+    if LOD != "mobile":
+        return given
+    want = int(max(lo, min(hi, round(2 * math.pi * radius / EDGE))))
+    want += want % 2
+    return min(given, want)
+
+
+def sphere(name, material, loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), segs=32, rings=16, coll=None, fn=None, lod=True):
+    if lod:
+        r = max(abs(x) for x in scale)
+        segs = _adapt(r, segs)
+        rings = max(6, min(rings, _adapt(r, rings * 2) // 2)) if LOD == "mobile" else rings
+    return _BL.sphere(name, material, loc, scale, rot, segs, rings, coll, fn)
+
+
+def cylinder(name, material, loc=(0, 0, 0), r=0.5, depth=1, rot=(0, 0, 0), segs=32, r2=None, coll=None, bevel=0.0, fn=None):
+    segs = _adapt(max(r, r2 or 0), segs, lo=min(segs, 8))
+    return _BL.cylinder(name, material, loc, r, depth, rot, segs, r2, coll, bevel, fn)
+
+
+def box(name, material, loc=(0, 0, 0), size=(1, 1, 1), rot=(0, 0, 0), bevel=0.15, coll=None, fn=None, segments=3):
+    if LOD == "mobile":
+        segments = min(segments, 1 if bevel < 0.1 else 2)
+    return _BL.box(name, material, loc, size, rot, bevel, coll, fn, segments)
+
+
+def torus(name, material, loc=(0, 0, 0), R=1, r=0.1, rot=(0, 0, 0), coll=None, segs=48, arc=1.0):
+    segs = _adapt(R, segs, lo=12)
+    ring = 12 if LOD != "mobile" else (6 if r < 0.12 else 8)
+    bm = bmesh.new()
+    rings = []
+    n = max(6, int(segs * arc))
+    for i in range(n + (0 if arc >= 1 else 1)):
+        a = 2 * math.pi * arc * i / n
+        rings.append([bm.verts.new(Vector(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b))))
+                      for b in (2 * math.pi * j / ring for j in range(ring))])
+    pairs = list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if arc >= 1 else [])
+    for ra, rb in pairs:
+        for j in range(ring):
+            bm.faces.new((ra[j], ra[(j + 1) % ring], rb[(j + 1) % ring], rb[j]))
+    ob = _obj_from_bm(name, bm, material, coll)
+    ob.location, ob.rotation_euler = loc, rot
+    return ob
+
+
+def tube(name, material, points, radii, coll=None, segs=16):
+    if LOD == "mobile":
+        segs = min(segs, 8 if max(radii) < 0.5 else 12)
+    return _BL.tube(name, material, points, radii, coll, segs)
 
 FONT_PATHS = [
     "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf",
@@ -177,7 +236,8 @@ def prism(name, material, pts, depth, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.0, c
     bmesh.ops.translate(bm, vec=d, verts=nv)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bevel:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=min(segments, 2) if LOD == "mobile" else segments,
+                        profile=0.5, affect="EDGES", clamp_overlap=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     ob = _obj_from_bm(name, bm, material, coll)
     ob.location, ob.rotation_euler = loc, rot
@@ -229,12 +289,12 @@ def text3d(name, body, material, loc=(0, 0, 0), size=2.0, extrude=0.3, bevel=0.0
         cu.size = size
         cu.extrude = ext
         cu.bevel_depth = bevel + off
-        cu.bevel_resolution = 2
+        cu.bevel_resolution = 1 if LOD == "mobile" else 2
         cu.offset = off
         cu.align_x = "CENTER"
         cu.align_y = "CENTER"
         cu.space_character = spacing
-        cu.resolution_u = 4
+        cu.resolution_u = 2 if LOD == "mobile" else 4
         tmp = bpy.data.objects.new(f"{name}_tmp{i}", cu)
         bpy.context.scene.collection.objects.link(tmp)
         dg = bpy.context.evaluated_depsgraph_get()
