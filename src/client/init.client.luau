@@ -1,0 +1,29 @@
+-- Brainrot Factory Tycoon : démarrage côté joueur (interface + effets).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Hud = require(script:WaitForChild("Hud"))
+local WorldFx = require(script:WaitForChild("WorldFx"))
+
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+Hud.start(remotes)
+WorldFx.start()
+
+remotes:WaitForChild("State").OnClientEvent:Connect(Hud.setState)
+remotes:WaitForChild("Coins").OnClientEvent:Connect(Hud.setCoins)
+remotes:WaitForChild("Notify").OnClientEvent:Connect(Hud.toast)
+
+-- au cas où l'état serait parti avant que l'interface soit prête
+task.spawn(function()
+	for _ = 1, 20 do
+		local ok, result = pcall(function()
+			return remotes:WaitForChild("Request"):InvokeServer("GetState")
+		end)
+		if ok and result and result.ok then
+			Hud.setState(result.state)
+			return
+		end
+		task.wait(1)
+	end
+end)

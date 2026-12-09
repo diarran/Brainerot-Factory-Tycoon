@@ -227,6 +227,8 @@ def player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hal
     for x in (1.5, 9.5):
         P(conv, x, y1)
     P(mach["storage"], 21.5, y1)
+    # rang 3 : deuxième générateur (même modèle), devant le premier, face à l'entrée
+    P(mach["generator"], -32, -27)
     # rangée 2 : machines avancées
     y2 = 5
     P(mach["mutation_chamber"], -29, y2)
@@ -237,7 +239,8 @@ def player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hal
     # convoyeurs qui relient la rangée 2 au stockage
     P(conv, 21.5, -6.5, rz=90)
     # boutons d'achat
-    for (x, y), pad in zip([(-32, -27), (-19.5, -27), (-7, -27), (5.5, -27), (21.5, -27)], pads):
+    # boutons d'achat (rangs 2 à 6), décalés à droite pour laisser la place au 2e générateur
+    for (x, y), pad in zip([(-20, -27), (-8, -27), (4, -27), (16, -27), (28, -27)], pads):
         P(pad, x, y)
     # décor
     P(gate, 0, -46, z=0)
@@ -265,8 +268,11 @@ def player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hal
     br = extra["brainrots"]
     for i, x in enumerate((-24.5, -14.5, 2.5, 10.5)):
         P(br[i % len(br)], x, y1, rz=90, s=0.75, z=0.4 + 2.2)
-    for i, (x, y) in enumerate(((-3, -33), (6, -31), (-39, -12), (36, -2), (-18, 14), (18, 16))):
-        P(br[(i + 2) % len(br)], x, y, rz=180 + i * 25, s=1.0)
+    # atelier : emplacements où travaillent les Brainrots du joueur (ordre = ordre de remplissage dans le jeu)
+    # rangée 1 (6) + 2 au fond = 8 de base ; les 2 derniers pour le Stockage / l'Extra Slot.
+    YARD = [(-24, -34), (-16, -34), (-8, -34), (8, -34), (16, -34), (24, -34), (-22, -40), (22, -40), (-32, -40), (32, -40)]
+    for i, (x, y) in enumerate(YARD):
+        P(br[(i + 2) % len(br)], x, y, rz=180, s=1.0)
     R = rng(17)
     for i in range(10):
         P(extra["coin"], R.uniform(14, 30), R.uniform(-22, -10), rz=R.uniform(0, 360), s=R.uniform(0.6, 0.9), z=R.uniform(9.5, 13))
