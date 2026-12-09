@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aperçu des Brainrots</title>
+<meta name="claude:search" content="Aperçu 3D interactif des créatures Brainrot générées procéduralement pour le jeu Roblox Brainrot Factory Tycoon. On génère des Brainrots (corps, tête, accessoire, effet, couleur, rareté), on les fait tourner en 3D, on en compose un soi-même et on simule les chances de rareté. Ambiance néon violette façon salle d'exposition, cartes de collection colorées par rareté.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joueur, cour de récré numérique, fier de sa collection
+   IDEA: la vitrine d'un magasin de cartes à collectionner dans une dimension internet néon
+   PICTURE: une grande scène 3D où le Brainrot choisi tourne sur son socle, ses cartes en dessous
+   COLOUR and TYPE: violet nuit #170b33, magenta #ff2bd6, cyan #22e6ff, couleurs de rareté ; Fredoka + Nunito
+   LAYOUT: titre court, scène + fiche côte à côte (empilées sur mobile), puis grille de cartes, puis stats */
+:root{color-scheme:dark;--bg:#170b33;--bg2:#21114a;--panel:#2a1660;--ink:#f6f0ff;--mute:#b9a8e6;--mag:#ff2bd6;--cyan:#22e6ff;--line:#3d2585}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#3a1680 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:26px;margin-bottom:12px}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button,select{font:700 16px Fredoka,Nunito,sans-serif;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:8px 16px;cursor:pointer}
+button.go{background:var(--mag);border-color:var(--mag);color:#1a0426;box-shadow:0 6px 0 #a3138a}
+button.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a3138a}
+button:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+label.tog{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);min-height:44px}
+label.tog input{width:22px;height:22px;accent-color:var(--mag)}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-top:22px}
+.view{position:relative;min-height:440px;border-radius:24px;overflow:hidden;background:linear-gradient(#24104f,#12082a);border:2px solid var(--line)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.view .hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute)}
+.view .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:700}
+.sheet{background:var(--panel);border-radius:24px;padding:20px;border:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.rar{display:inline-block;font:700 14px Fredoka,sans-serif;padding:3px 12px;border-radius:999px;color:#14082c}
+.name{font-size:clamp(26px,3vw,34px)}
+.income{font:700 20px Fredoka,sans-serif;color:#7dff7a}
+.parts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.parts span{color:var(--mute);font-size:14px}
+.parts select{width:100%;padding:6px 10px;min-height:40px;font-size:16px}
+.small{font-size:13px;color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:18px;padding:8px 8px 12px;background:var(--bg2);border:3px solid var(--c);box-shadow:0 0 0 0 var(--c);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.card.sel{box-shadow:0 0 22px -2px var(--c)}
+.card img{width:100%;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%)}
+.card b{font:700 16px Fredoka,sans-serif;margin-top:6px;line-height:1.15}
+.card i{font-style:normal;font-size:13px;color:var(--c);font-weight:700}
+.card em{font-style:normal;font-size:13px;color:#7dff7a}
+.card.imp{animation:glitch 1.2s steps(2) infinite}
+@keyframes glitch{0%,90%{filter:none}93%{filter:hue-rotate(160deg) saturate(2)}96%{transform:translateX(2px)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.fact{background:var(--bg2);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.fact strong{display:block;font:700 clamp(26px,3vw,34px) Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:16px;border-radius:8px;background:#ffffff14;overflow:hidden}
+.bar .t div{height:100%;border-radius:8px;min-width:3px}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.view{min-height:340px}.bar{grid-template-columns:6.5em minmax(0,1fr) 7.5em}}
+@media(prefers-reduced-motion:reduce){.card.imp{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Les Brainrots du Monde 1</h1>
+      <p>Chaque Brainrot est assemblé au hasard : un corps, une tête, un accessoire, un effet, une couleur et une rareté. Ce sont les mêmes données et les mêmes formes que dans le jeu Roblox.</p>
+    </div>
+    <div class="btns">
+      <button class="go" id="gen">Générer 12 Brainrots</button>
+      <button id="show">Vitrine des 6 raretés</button>
+      <label class="tog"><input type="checkbox" id="lucky"> Lucky (+50 % rare)</label>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="view" id="view"><div class="loading" id="loading">Chargement de la 3D…</div><span class="hint">Glisse pour tourner, molette ou pincement pour zoomer</span></div>
+    <div class="sheet" id="sheet">
+      <div><span class="rar" id="sRar">…</span></div>
+      <h2 class="name" id="sName">…</h2>
+      <div class="income" id="sInc"></div>
+      <div class="parts" id="sParts"></div>
+      <p class="small">Change une pièce pour composer ton propre Brainrot. Le revenu est calculé comme dans le jeu : base × rareté × pièces × effet × couleur.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Tirage</h2>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Les chiffres du système</h2>
+  <div class="facts" id="facts"></div>
+  <div class="fact" style="margin-top:14px">
+    <div class="btns" style="justify-content:space-between;align-items:center">
+      <h3>Simulation de 10 000 tirages</h3>
+      <button id="sim">Relancer la simulation</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="small" style="margin-top:10px">Cible du cahier des charges : Impossible = 1 chance sur 1 000. Avec Lucky, toutes les raretés au-dessus de Commun sont 1,5 fois plus probables.</p>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C, byId = {};
+
+/* ---------- Générateur (miroir de BrainrotGenerator.luau) ---------- */
+function pick(list, wf){ let t=0; const w=list.map((e,i)=>{const x=wf?wf(e,i):e.weight; t+=x; return x;}); let r=Math.random()*t; for(let i=0;i<list.length;i++){ r-=w[i]; if(r<=0) return list[i]; } return list[list.length-1]; }
+const rollRarity = luck => pick(C.rarities, (e,i)=> i===0 ? e.weight : e.weight*luck);
+function makeName(b,h,a){ return h.id===b.id ? `Giga ${b.name} ${a.name}` : `${h.name} ${b.name} ${a.name}`; }
+function income(br){ const g=(k,id)=>byId[k][id]; let v=1*g('rarities',br.Rarity).mult*g('bodies',br.Body).mult*g('heads',br.Head).mult*g('accessories',br.Accessory).mult*g('effects',br.Effect).mult*g('colors',br.Color).mult; v*=1+0.25*(br.Level-1); return Math.round(v*10)/10; }
+function finish(br){ const b=byId.bodies[br.Body],h=byId.heads[br.Head],a=byId.accessories[br.Accessory]; br.Name=makeName(b,h,a); br.BrainCoinPerSecond=income(br); return br; }
+function generate(o={}){ return finish({ Level:1, Rarity:o.rarity||rollRarity(o.luck||1).id, Body:pick(C.bodies).id, Head:pick(C.heads).id, Accessory:pick(C.accessories).id, Effect:pick(C.effects).id, Color:pick(C.colors).id }); }
+
+/* ---------- Builder 3D (miroir de BrainrotBuilder.luau) ---------- */
+const D = Math.PI/180;
+const geo = {
+  Block: new THREE.BoxGeometry(1,1,1),
+  Ball: new THREE.SphereGeometry(0.5,28,18),
+  Cylinder: new THREE.CylinderGeometry(0.5,0.5,1,28).rotateZ(-Math.PI/2),
+  Wedge: (()=>{ const g=new THREE.BufferGeometry();
+    const v=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5],[-.5,.5,.5],[.5,.5,.5]];
+    const f=[[0,1,2],[0,2,3],[3,2,5],[3,5,4],[0,5,1],[0,4,5],[0,3,4],[1,5,2]];
+    const pos=[]; f.forEach(t=>t.forEach(i=>pos.push(...v[i])));
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals(); return g; })()
+};
+function mat(hex, material){
+  const color=new THREE.Color(hex);
+  if(material==='Neon') return new THREE.MeshBasicMaterial({color:color.clone().multiplyScalar(1.25)});
+  const m=new THREE.MeshStandardMaterial({color, roughness:.55, metalness:0});
+  if(material==='Metal'){m.metalness=.6;m.roughness=.3;}
+  if(material==='Foil'){m.metalness=.4;m.roughness=.2;}
+  if(material==='Glass'){m.transparent=true;m.opacity=.8;m.roughness=.05;}
+  return m;
+}
+function prim(spec, primary, primaryMat, origin, scale, xs=1){
+  const sx=spec.scaleX?xs:1;
+  const hex = spec.color==='P'?primary:spec.color;
+  const m=new THREE.Mesh(geo[spec.shape], mat(hex, spec.material || (spec.color==='P'?primaryMat:null)));
+  m.scale.set(spec.size[0]*sx*scale, spec.size[1]*scale, spec.size[2]*scale);
+  m.position.set(spec.pos[0]*sx*scale+origin.x, spec.pos[1]*scale+origin.y, spec.pos[2]*scale+origin.z);
+  const r=spec.rot||[0,0,0]; m.rotation.set(r[0]*D,r[1]*D,r[2]*D,'XYZ');
+  m.castShadow=true; return m;
+}
+function build(br){
+  const R=byId.rarities[br.Rarity], b=byId.bodies[br.Body], h=byId.heads[br.Head], a=byId.accessories[br.Accessory], col=byId.colors[br.Color];
+  const s=R.scale, g=new THREE.Group(), O=new THREE.Vector3();
+  const prime = col.hex || b.base, pMat = col.material || null;
+  const body=[];
+  b.parts.forEach(p=>{ const m=prim(p,prime,pMat,O,s); g.add(m); body.push(m); });
+  if(b.legs){ const L=b.legs, z=L.zspread||.8, xs=L.count===4?[[L.spread,z],[-L.spread,z],[L.spread,-z],[-L.spread,-z]]:[[L.spread,0],[-L.spread,0]];
+    xs.forEach(([x,zz])=>g.add(prim({shape:'Block',size:[.45,L.height,.45],pos:[x,L.height/2,zz],color:L.color},prime,null,O,s))); }
+  const neck=new THREE.Vector3(...b.neck).multiplyScalar(s);
+  h.parts.forEach(p=>g.add(prim(p,h.base,null,neck,s)));
+  if(h.eyes){ const e=h.eyes; [1,-1].forEach(sd=>{ const x=sd*e.spacing/2;
+    g.add(prim({shape:'Ball',size:[e.size,e.size,e.size*.6],pos:[x,e.y,e.z],color:'#ffffff'},'#fff',null,neck,s));
+    g.add(prim({shape:'Ball',size:[e.size*.5,e.size*.5,e.size*.3],pos:[x-sd*e.size*.12,e.y-e.size*.05,e.z-e.size*.25],color:'#111111'},'#111',null,neck,s)); }); }
+  let anchor, xs=1;
+  if(a.anchor==='top') anchor=neck.clone().add(new THREE.Vector3(0,h.top*s,0));
+  else if(a.anchor==='face'){ const f=h.eyes||h.face; anchor=neck.clone().add(new THREE.Vector3(0,f.y*s,f.z*s)); if(h.eyes) xs=h.eyes.spacing; }
+  else anchor=new THREE.Vector3(...(a.anchor==='back'?b.back:b.hand)).multiplyScalar(s);
+  a.parts.forEach(p=>g.add(prim(p,'#ffffff',null,anchor,s,xs)));
+  const rank=C.rarities.indexOf(R);
+  if(rank>=3){ const om=new THREE.MeshBasicMaterial({color:R.color,side:THREE.BackSide});
+    [...g.children].filter(m=>Math.min(m.scale.x,m.scale.y,m.scale.z)>.5).forEach(m=>{ const o=new THREE.Mesh(m.geometry,om); o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale).addScalar(.12); g.add(o); }); }
+  g.userData={height:(b.neck[1]+h.top)*s, main:body[0], effect:br.Effect, glitch:br.Effect==='Glitch'||br.Rarity==='Impossible', rarity:R};
+  return g;
+}
+
+/* ---------- Scènes ---------- */
+let hero, heroR, heroCam, ctrl, heroModel, fx=null, snapR, snapScene, snapCam;
+function lights(sc){ sc.add(new THREE.HemisphereLight(0xcfc4ff,0x40305a,.85)); const d=new THREE.DirectionalLight(0xffffff,.9); d.position.set(-8,14,-10); d.castShadow=true; d.shadow.mapSize.set(1024,1024); Object.assign(d.shadow.camera,{left:-8,right:8,top:12,bottom:-4}); sc.add(d); }
+function pedestal(sc,color){ const p=new THREE.Mesh(new THREE.CylinderGeometry(4,4,1.2,48),new THREE.MeshStandardMaterial({color:0x2b2448,roughness:.7})); p.position.y=-.6; p.receiveShadow=true; sc.add(p);
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(4.3,4.3,.25,48),new THREE.MeshBasicMaterial({color})); r.position.y=-1.1; sc.add(r); return r; }
+let heroRing;
+function initHero(){
+  const v=$('view'); heroR=new THREE.WebGLRenderer({antialias:true,alpha:true}); heroR.setPixelRatio(Math.min(devicePixelRatio,2)); heroR.shadowMap.enabled=true; v.prepend(heroR.domElement);
+  hero=new THREE.Scene(); lights(hero); heroRing=pedestal(hero,0x9e9e9e);
+  const grid=new THREE.GridHelper(80,40,0xff2bd6,0x22e6ff); grid.position.y=-1.2; grid.material.transparent=true; grid.material.opacity=.25; hero.add(grid);
+  heroCam=new THREE.PerspectiveCamera(40,1,.1,500); heroCam.position.set(7,7,-13);
+  ctrl=new THREE.OrbitControls(heroCam,heroR.domElement); ctrl.enableDamping=true; ctrl.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches; ctrl.autoRotateSpeed=1.6; ctrl.minDistance=6; ctrl.maxDistance=40;
+  const ro=new ResizeObserver(()=>{ const w=v.clientWidth,h=v.clientHeight; heroR.setSize(w,h,false); heroCam.aspect=w/h; heroCam.updateProjectionMatrix(); }); ro.observe(v);
+  $('loading').remove();
+  snapR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); snapR.setSize(320,320); snapR.setPixelRatio(1);
+  snapScene=new THREE.Scene(); lights(snapScene); snapCam=new THREE.PerspectiveCamera(36,1,.1,200);
+}
+function makeFx(model){
+  const t=model.userData.effect; if(t==='None') return null;
+  const conf={Fire:{c:0xff7a1a,n:70,up:3.5,spread:1.3},Ice:{c:0xbff3ff,n:40,up:.6,spread:2.2},Electric:{c:0xffe14a,n:50,up:0,spread:2.6},Glitch:{c:0xff2bd6,n:40,up:.3,spread:2.4}}[t];
+  const n=conf.n, pos=new Float32Array(n*3), life=new Float32Array(n).map(()=>Math.random());
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:conf.c,size:t==='Glitch'?.45:.3,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const H=model.userData.height; const light=new THREE.PointLight(conf.c,1.2,14); light.position.set(0,H*.5,-1);
+  const grp=new THREE.Group(); grp.add(pts,light);
+  grp.userData.tick=dt=>{ for(let i=0;i<n;i++){ life[i]+=dt*(t==='Electric'?3:1); if(life[i]>1){ life[i]=0; }
+      const k=i*3, l=life[i], a=i*2.4;
+      if(t==='Fire'){ pos[k]=Math.sin(a)*conf.spread*(1-l); pos[k+1]=H*.35+l*conf.up; pos[k+2]=Math.cos(a)*conf.spread*(1-l); }
+      else if(t==='Electric'){ pos[k]=(Math.random()-.5)*conf.spread*2; pos[k+1]=Math.random()*H; pos[k+2]=(Math.random()-.5)*conf.spread*2; }
+      else { pos[k]=Math.sin(a+l)*conf.spread; pos[k+1]=(i/n)*H+l*conf.up; pos[k+2]=Math.cos(a+l)*conf.spread; } }
+    g.attributes.position.needsUpdate=true; light.intensity=t==='Electric'?.6+Math.random()*1.2:1.2; };
+  return grp;
+}
+function showHero(br){
+  if(heroModel) hero.remove(heroModel); if(fx) hero.remove(fx);
+  heroModel=build(br); hero.add(heroModel); heroRing.material.color.set(heroModel.userData.rarity.color);
+  fx=makeFx(heroModel); if(fx) hero.add(fx);
+  const H=heroModel.userData.height, d=Math.max(11,H*2.4); ctrl.target.set(0,H*.45,0);
+  const dir=heroCam.position.clone().sub(ctrl.target).setY(0).normalize(); heroCam.position.set(dir.x*d,H*.45+d*.35,dir.z*d);
+  fx && fx.userData.tick(0);
+}
+function snapshot(br){
+  const m=build(br); snapScene.add(m); const fxg=makeFx(m); if(fxg){ fxg.userData.tick(.016); snapScene.add(fxg); }
+  const H=m.userData.height, d=Math.max(9,H*2.2); snapCam.position.set(d*.45,H*.75,-d); snapCam.lookAt(0,H*.45,0);
+  snapR.render(snapScene,snapCam); const url=snapR.domElement.toDataURL('image/png');
+  snapScene.remove(m); if(fxg) snapScene.remove(fxg); return url;
+}
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(heroModel){ if(heroModel.userData.glitch){ const j=Math.random()<.12; heroModel.position.set(j?(Math.random()-.5)*.6:0,0,j?(Math.random()-.5)*.6:0); } if(fx) fx.userData.tick(dt); }
+  ctrl.update(); heroR.render(hero,heroCam); requestAnimationFrame(loop); }
+
+/* ---------- Interface ---------- */
+let current=[], selected=null;
+function renderSheet(br){
+  const R=byId.rarities[br.Rarity];
+  $('sRar').textContent=R.name; $('sRar').style.background=R.color;
+  $('sName').textContent=br.Name; $('sInc').textContent=`+${br.BrainCoinPerSecond.toLocaleString('fr-FR')} BrainCoins/s`;
+  const rows=[['Rareté','rarities','Rarity'],['Corps','bodies','Body'],['Tête','heads','Head'],['Accessoire','accessories','Accessory'],['Effet','effects','Effect'],['Couleur','colors','Color']];
+  $('sParts').innerHTML=rows.map(([l,k,f])=>`<span>${l}</span><select data-f="${f}" data-k="${k}" aria-label="${l}">${C[k].map(e=>`<option value="${esc(e.id)}"${e.id===br[f]?' selected':''}>${esc(e.name)} ×${e.mult}</option>`).join('')}</select>`).join('');
+}
+$('sParts').addEventListener('change',e=>{ const s=e.target; if(!selected) return; selected[s.dataset.f]=s.value; finish(selected); renderSheet(selected); showHero(selected);
+  const i=current.indexOf(selected); if(i>=0) renderCards(); });
+function select(br){ selected=br; renderSheet(br); showHero(br); document.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('sel',current[i]===br)); }
+function renderCards(){
+  $('grid').innerHTML=current.map((br,i)=>{ const R=byId.rarities[br.Rarity];
+    return `<button class="card${br.Rarity==='Impossible'?' imp':''}${br===selected?' sel':''}" style="--c:${R.color}" data-i="${i}"><img alt="${esc(br.Name)}" src="${snapshot(br)}"><b>${esc(br.Name)}</b><i>${esc(R.name)} · ${esc(byId.effects[br.Effect].name)} · ${esc(byId.colors[br.Color].name)}</i><em>+${br.BrainCoinPerSecond.toLocaleString('fr-FR')}/s</em></button>`; }).join('');
+}
+$('grid').addEventListener('click',e=>{ const c=e.target.closest('.card'); if(c){ select(current[+c.dataset.i]); $('view').scrollIntoView({behavior:'smooth',block:'nearest'}); } });
+const luck=()=>$('lucky').checked?1.5:1;
+function roll(){ current=Array.from({length:12},()=>generate({luck:luck()})); current.sort((a,b)=>C.rarities.findIndex(r=>r.id===b.Rarity)-C.rarities.findIndex(r=>r.id===a.Rarity)); selected=current[0]; renderCards(); select(current[0]); }
+function showcase(){ current=C.rarities.map(r=>generate({rarity:r.id})).reverse(); selected=current[0]; renderCards(); select(current[0]); }
+$('gen').onclick=roll; $('show').onclick=showcase;
+
+function facts(){
+  const codex=C.bodies.length*C.heads.length*C.accessories.length, variants=codex*C.effects.length*C.colors.length*C.rarities.length;
+  const f=[[C.bodies.length,'corps'],[C.heads.length,'têtes'],[C.accessories.length,'accessoires'],[codex.toLocaleString('fr-FR'),'fiches de Brainropedia (corps × tête × accessoire)'],[variants.toLocaleString('fr-FR'),'variantes visuelles avec effets, couleurs et raretés']];
+  $('facts').innerHTML=f.map(([n,l])=>`<div class="fact"><strong>${n}</strong>${l}</div>`).join('');
+}
+function simulate(){
+  const N=10000, L=luck(), cnt=Object.fromEntries(C.rarities.map(r=>[r.id,0]));
+  for(let i=0;i<N;i++) cnt[rollRarity(L).id]++;
+  const tot=C.rarities.reduce((s,r,i)=>s+(i?r.weight*L:r.weight),0), mx=Math.max(...Object.values(cnt));
+  $('bars').innerHTML=C.rarities.map((r,i)=>{ const p=(i?r.weight*L:r.weight)/tot; return `<div class="bar"><span>${esc(r.name)}</span><div class="t"><div style="width:${cnt[r.id]/mx*100}%;background:${r.color}"></div></div><span class="n">${cnt[r.id].toLocaleString('fr-FR')} · 1/${Math.round(1/p).toLocaleString('fr-FR')}</span></div>`; }).join('');
+}
+$('sim').onclick=simulate; $('lucky').onchange=simulate;
+
+const load=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); });
+load('BrainrotCatalog.json').catch(()=>load('../src/shared/Data/BrainrotCatalog.json')).then(data=>{
+  C=data; for(const k of ['rarities','effects','colors','bodies','heads','accessories']) byId[k]=Object.fromEntries(C[k].map(e=>[e.id,e]));
+  initHero(); facts(); simulate(); showcase(); requestAnimationFrame(loop);
+}).catch(err=>{ $('loading').textContent='Impossible de charger les données : '+err.message; });
+}
+</script>
+</body>
+</html>
