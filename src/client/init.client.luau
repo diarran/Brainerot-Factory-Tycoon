@@ -4,11 +4,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Hud = require(script:WaitForChild("Hud"))
 local WorldFx = require(script:WaitForChild("WorldFx"))
+local TrailerDirector = require(script:WaitForChild("TrailerDirector"))
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 Hud.start(remotes)
 WorldFx.start()
+TrailerDirector.start() -- mode tournage de la vidéo (Studio + GameConfig.StudioTrailer uniquement)
 
 remotes:WaitForChild("State").OnClientEvent:Connect(Hud.setState)
 remotes:WaitForChild("Coins").OnClientEvent:Connect(Hud.setCoins)
