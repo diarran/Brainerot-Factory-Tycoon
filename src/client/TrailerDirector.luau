@@ -229,7 +229,7 @@ local function film()
 	later(4.2, function()
 		act("Buy", "Fuser")
 	end)
-	shot(P, Vector3.new(-48, 14, 44), Vector3.new(-26, 3, 18), Vector3.new(-20, 11, 42), Vector3.new(-14, 3, 18), 5.5)
+	shot(P, Vector3.new(-40, 16, 28), Vector3.new(-24, 3, 16), Vector3.new(-30, 17, 30), Vector3.new(-12, 3, 16), 5.5)
 
 	-- 4. Fusion de 3 Brainrots dans le Fusionneur (5 s)
 	later(0.2, function()
@@ -264,7 +264,7 @@ local function film()
 			warn("[Tournage] aucun Brainrot à 100 % d'Instabilité pour la mutation")
 		end
 	end)
-	shot(P, Vector3.new(-10, 13, 18), Vector3.new(-29, 6, -5), Vector3.new(-20, 10, 14), Vector3.new(-29, 6, -5), 5.5, 55)
+	shot(P, Vector3.new(-6, 16, 8), Vector3.new(-29, 6, -5), Vector3.new(-14, 13, 6), Vector3.new(-29, 6, -5), 5.5, 55)
 
 	-- 6. Les machines avancées s'allument l'une après l'autre (6 s)
 	later(0.3, function()
@@ -296,9 +296,9 @@ local function film()
 		end)
 		shot(
 			world,
-			pv + dir * 46 + side * 10 + Vector3.new(0, 16, 0),
+			pv + dir * 30 + side * 18 + Vector3.new(0, 14, 0),
 			pv + Vector3.new(0, 10, 0),
-			pv + dir * 26 - side * 4 + Vector3.new(0, 9, 0),
+			pv + dir * 20 - side * 6 + Vector3.new(0, 9, 0),
 			pv + Vector3.new(0, 10, 0),
 			5,
 			55
