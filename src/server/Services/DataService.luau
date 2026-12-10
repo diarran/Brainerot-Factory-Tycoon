@@ -14,6 +14,8 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared.Config.GameConfig)
 local template = require(Shared.Data.ProfileTemplate)
+local Catalog = require(Shared.Brainrot.Catalog)
+local Generator = require(Shared.Brainrot.BrainrotGenerator)
 
 local DataService = {}
 
@@ -126,7 +128,29 @@ function DataService.load(player: Player): (any, boolean, string?)
 		profile.BrainCoins = math.max(profile.BrainCoins, GameConfig.StudioTestCoins)
 		testMode = true
 		canSave = false -- on ne mélange pas les BrainCoins de test avec une vraie sauvegarde
-		message = "Mode test Studio : BrainCoins offerts, rien n'est sauvegardé (GameConfig.StudioTestCoins = 0 pour l'enlever)."
+		-- fiches Brainropedia offertes (quelques-unes mutées) pour essayer la Brainropedia tout de suite
+		local rng = Random.new()
+		local tags = { "ERROR", "NULL", "404" }
+		local given = 0
+		local attempts = 0
+		while given < GameConfig.StudioTestCodexFiches and attempts < GameConfig.StudioTestCodexFiches * 5 do
+			attempts += 1
+			local body = Catalog.Bodies[rng:NextInteger(1, #Catalog.Bodies)]
+			local head = Catalog.Heads[rng:NextInteger(1, #Catalog.Heads)]
+			local acc = Catalog.Accessories[rng:NextInteger(1, #Catalog.Accessories)]
+			local id = Generator.codexId(body.id, head.id, acc.id)
+			if not profile.Codex[id] then
+				given += 1
+				local mutated = given % 20 == 0
+				profile.Codex[id] = {
+					At = os.time(),
+					Rarity = Catalog.Rarities[math.min(#Catalog.Rarities, 1 + math.floor(rng:NextNumber() ^ 3 * #Catalog.Rarities))].id,
+					Mutated = if mutated then true else nil,
+					Tags = if mutated then { [tags[rng:NextInteger(1, 3)]] = true } else nil,
+				}
+			end
+		end
+		message = "Mode test Studio : BrainCoins et fiches Brainropedia offerts, rien n'est sauvegardé (GameConfig.StudioTestCoins = 0 pour l'enlever)."
 	end
 
 	sessions[player] = { profile = profile, canSave = canSave, saving = false, joinedAt = os.clock(), testMode = testMode }
@@ -137,6 +161,13 @@ end
 function DataService.isTestMode(player: Player): boolean
 	local s = sessions[player]
 	return s ~= nil and s.testMode
+end
+
+-- La partie de ce joueur est-elle vraiment sauvegardée ? (false en mode test Studio ou si le DataStore a échoué)
+-- Utilisé par les classements : on n'envoie jamais de faux scores.
+function DataService.canSave(player: Player): boolean
+	local s = sessions[player]
+	return s ~= nil and s.canSave and store ~= nil
 end
 
 function DataService.get(player: Player): any?
@@ -167,7 +198,19 @@ function DataService.save(player: Player): boolean
 	return ok
 end
 
+-- Fonctions appelées juste avant de ranger la partie d'un joueur qui part (ex. : envoi des classements)
+local releaseHooks: { (Player, any) -> () } = {}
+function DataService.onRelease(fn: (Player, any) -> ())
+	table.insert(releaseHooks, fn)
+end
+
 function DataService.release(player: Player)
+	local s = sessions[player]
+	if s then
+		for _, fn in releaseHooks do
+			task.spawn(fn, player, s.profile)
+		end
+	end
 	DataService.save(player)
 	sessions[player] = nil
 end

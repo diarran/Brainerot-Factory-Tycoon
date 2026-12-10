@@ -8,7 +8,7 @@
 --  * monter Version si un champ change de sens, et ajouter la conversion dans DataService.migrate.
 --
 -- Ce qui est PERDU au Rebirth « New Reality » : BrainCoins, Machines, Brainrots.
--- Ce qui est GARDÉ : BrainCells, Upgrades, Codex, Stats, Rebirths (voir Systems/Rebirth).
+-- Ce qui est GARDÉ : BrainCells, Upgrades, Codex (et ses récompenses), Stats, Rebirths (voir Systems/Rebirth).
 
 local GameConfig = require(script.Parent.Parent.Config.GameConfig)
 
@@ -35,6 +35,7 @@ export type CodexEntry = {
 	At: number, -- date de découverte (os.time)
 	Rarity: string, -- meilleure rareté obtenue pour cette fiche
 	Mutated: boolean?, -- fiche spéciale « mutée » obtenue
+	Tags: { [string]: boolean }?, -- mutations obtenues pour cette fiche (« ERROR », « NULL », « 404 »)
 }
 
 export type Profile = {
@@ -46,6 +47,7 @@ export type Profile = {
 	Machines: { [string]: boolean }, -- id de machine -> achetée
 	Brainrots: { SavedBrainrot }, -- Brainrots qui travaillent dans l'atelier
 	Codex: { [string]: CodexEntry }, -- Brainropedia : CodexId -> découverte
+	CodexRewards: { [string]: boolean }, -- paliers de la Brainropedia réclamés (Config/CodexRewards), gardés au Rebirth
 	Upgrades: { [string]: number }, -- tableau d'améliorations : id -> niveau (Config/Upgrades), gardé au Rebirth
 	Stats: {
 		TotalBrainCoins: number, -- classement « Plus riche »
@@ -72,6 +74,7 @@ local function template(): Profile
 		Machines = { Generator = true },
 		Brainrots = {},
 		Codex = {},
+		CodexRewards = {},
 		Upgrades = { WalkSpeed = 0, Jump = 0, Income = 0, Luck = 0, Speed = 0 },
 		Stats = {
 			TotalBrainCoins = 0,

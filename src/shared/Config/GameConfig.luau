@@ -10,6 +10,9 @@ GameConfig.AutosaveSeconds = 60
 -- Mode test : dans Roblox Studio uniquement, chaque partie commence avec ces BrainCoins pour tout essayer vite
 -- (et rien n'est sauvegardé). Mettre 0 pour jouer « pour de vrai » dans Studio. Sans effet sur les vrais serveurs.
 GameConfig.StudioTestCoins = 10000000 -- 10 millions : assez pour tout acheter, jusqu'au Reality Core (5M)
+-- Mode test : fiches Brainropedia offertes au départ (dont quelques mutées) pour voir tout de suite les cartes 3D,
+-- les silhouettes et les récompenses de palier. Mettre 0 pour partir d'une Brainropedia vide. Studio uniquement.
+GameConfig.StudioTestCodexFiches = 120
 
 -- Économie
 GameConfig.StartingBrainCoins = 0
@@ -42,6 +45,10 @@ GameConfig.RebirthSeconds = 3 -- durée de l'animation au portail
 -- Ex. : 4 M -> 2, 9 M -> 3, 25 M -> 5, 100 M -> 10
 GameConfig.RebirthCellUnit = 1000000
 GameConfig.RebirthMinCells = 1
+
+-- Classements du hub (OrderedDataStore)
+GameConfig.LeaderboardSaveSeconds = 120 -- envoi des scores des joueurs présents
+GameConfig.LeaderboardRefreshSeconds = 60 -- lecture du top de tous les serveurs
 
 -- Monde
 GameConfig.StartingWorld = "Internet"

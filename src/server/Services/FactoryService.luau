@@ -12,6 +12,7 @@
 --   8. rangs 7 à 10 : Réacteur (revenus), Laboratoire (chance), Générateur quantique (vitesse), Reality Core
 --   9. Rebirth « New Reality » au portail du hub (Reality Core requis) : usine remise à zéro, Brain Cells gagnées
 --  10. tableau d'améliorations de la parcelle : Joueur (BrainCoins) et Brainrots (Brain Cells), définitives
+--  11. Brainropedia : chaque nouvelle combinaison = une fiche ; les paliers se réclament (Brain Cells + revenus définitifs)
 --
 -- Toutes les règles de calcul sont dans Shared/Systems/Economy et Shared/Config.
 
@@ -71,6 +72,7 @@ type PlayerState = {
 	lastRequest: number,
 	busy: boolean, -- une fusion / mutation est en cours (animation)
 	machinePrompts: { [string]: ProximityPrompt },
+	announcedRewards: { [string]: boolean }, -- paliers Brainropedia déjà annoncés (pour ne pas répéter le message)
 }
 
 local states: { [Player]: PlayerState } = {}
@@ -124,6 +126,10 @@ local function snapshot(state: PlayerState)
 		Slots = Economy.slotCount(p),
 		CodexCount = Codex.count(p),
 		CodexTotal = Codex.total(),
+		CodexMutated = Codex.mutatedCount(p),
+		CodexRewards = p.CodexRewards,
+		CodexClaimable = #Codex.claimable(p),
+		CodexBonus = Codex.incomeMultiplier(p),
 		Generated = p.Stats.Generated,
 		Fusions = p.Stats.Fusions,
 		Mutations = p.Stats.Mutations,
@@ -152,6 +158,17 @@ local function applyCharacterStats(state: PlayerState)
 		humanoid.WalkSpeed = Upgrades.walkSpeed(state.profile)
 		humanoid.UseJumpPower = false
 		humanoid.JumpHeight = Upgrades.jumpHeight(state.profile)
+	end
+end
+
+-- Nouveau palier de la Brainropedia atteint ? On le dit une seule fois (il se réclame dans la fenêtre Codex)
+local function announceCodexRewards(state: PlayerState)
+	for _, tier in Codex.claimable(state.profile) do
+		if not state.announcedRewards[tier.id] then
+			state.announcedRewards[tier.id] = true
+			local what = if tier.kind == "Mutees" then "fiches mutées" else "fiches"
+			notify(state.player, `🎁 Brainropedia : {tier.goal} {what} ! Réclame ta récompense dans 📖 Codex`, "codex")
+		end
 	end
 end
 
@@ -312,6 +329,9 @@ local function produce(state: PlayerState, gen: GenState)
 		notify(state.player, `WOW ! Brainrot {rarity and rarity.name or b.Rarity} : {b.Name} !`, "rare")
 	elseif isNew and Codex.count(p) > 1 then
 		notify(state.player, `Nouvelle fiche Brainropedia : {b.Name}`, "codex")
+	end
+	if isNew then
+		announceCodexRewards(state)
 	end
 	if p.Stats.Generated == 1 then
 		notify(state.player, "Ton premier Brainrot est prêt ! Va au générateur et appuie sur E pour le récupérer.", "tip")
@@ -723,6 +743,7 @@ function FactoryService.fuse(state: PlayerState, ids: { any }): (boolean, string
 	end
 	p.Stats.Fusions += 1
 	local isNew = Codex.record(p, child)
+	announceCodexRewards(state)
 	machineBurst(state, "Fuser", Color3.fromHex("#ff3fb4"), GameConfig.FusionSeconds)
 	pushState(state)
 
@@ -774,7 +795,8 @@ function FactoryService.mutate(state: PlayerState, brainrotId: string): (boolean
 	local oldName = b.Name
 	Mutation.mutate(b)
 	p.Stats.Mutations += 1
-	local isNew = Codex.record(p, b)
+	local _, newMutated = Codex.record(p, b)
+	announceCodexRewards(state)
 	local tagColor = Color3.fromHex((Mutation.Info[b.Mutation] or { color = "#ff3fb4" }).color)
 	local top = machineTop(state, "MutationChamber", 5)
 	local model = state.models[b.Id]
@@ -791,7 +813,7 @@ function FactoryService.mutate(state: PlayerState, brainrotId: string): (boolean
 		end
 		state.busy = false
 		emerge(state, b, top)
-		reveal(state, "mutation", b, { oldName = oldName, isNew = isNew })
+		reveal(state, "mutation", b, { oldName = oldName, isNewMutated = newMutated })
 		pushState(state)
 	end)
 	return true, nil
@@ -1048,6 +1070,28 @@ function FactoryService.upgrade(state: PlayerState, upgradeId: string): (boolean
 	return true, nil
 end
 
+-- Récompense de palier de la Brainropedia
+function FactoryService.claimCodex(state: PlayerState, tierId: string): (boolean, string?)
+	local ok, result = Codex.claim(state.profile, tierId)
+	if not ok then
+		return false, result
+	end
+	local tier = result
+	local bonus = math.floor(tier.income * 100 + 0.5)
+	notify(state.player, `🎁 Récompense : +{tier.cells} Brain Cells et +{bonus} % de revenus pour toujours !`, "success")
+	Remotes.Reveal:FireClient(state.player, {
+		kind = "codexReward",
+		goal = tier.goal,
+		tierKind = tier.kind,
+		cells = tier.cells,
+		income = bonus,
+		title = tier.title,
+		totalBonus = math.floor((Codex.incomeMultiplier(state.profile) - 1) * 100 + 0.5),
+	})
+	pushState(state)
+	return true, nil
+end
+
 ---------------------------------------------------------------------------
 -- Arrivée / départ
 ---------------------------------------------------------------------------
@@ -1103,6 +1147,7 @@ local function onPlayerAdded(player: Player)
 		lastRequest = 0,
 		busy = false,
 		machinePrompts = {},
+		announcedRewards = {},
 	}
 	states[player] = state
 
@@ -1128,6 +1173,11 @@ local function onPlayerAdded(player: Player)
 	if message then
 		notify(player, message, "error")
 	end
+	task.delay(6, function()
+		if states[player] == state then
+			announceCodexRewards(state) -- paliers atteints mais pas réclamés la dernière fois
+		end
+	end)
 	if isNew then
 		notify(player, "Bienvenue dans ta Brainrot Factory ! Ton générateur fabrique ton premier Brainrot...", "tip")
 	else
@@ -1236,6 +1286,8 @@ local function onRequest(player: Player, action: any, arg: any)
 		ok, message = FactoryService.rebirth(state)
 	elseif action == "Upgrade" and type(arg) == "string" then
 		ok, message = FactoryService.upgrade(state, arg)
+	elseif action == "ClaimCodex" and type(arg) == "string" then
+		ok, message = FactoryService.claimCodex(state, arg)
 	elseif action == "Home" then
 		sendHome(state)
 		ok = true
@@ -1252,7 +1304,14 @@ local function onGetCodex(player: Player)
 	end
 	local list = {}
 	for codexId, entry in state.profile.Codex do
-		table.insert(list, { Id = codexId, Rarity = entry.Rarity, At = entry.At, Mutated = entry.Mutated })
+		local tags = nil
+		if entry.Tags then
+			tags = {}
+			for tag in entry.Tags do
+				table.insert(tags, tag)
+			end
+		end
+		table.insert(list, { Id = codexId, Rarity = entry.Rarity, At = entry.At, Mutated = entry.Mutated, Tags = tags })
 	end
 	return list
 end
@@ -1290,6 +1349,19 @@ local function setupWorldPrompts()
 		menuPrompt(portalModel, "Nouvelle réalité", "Portail New Reality", "Rebirth", 22)
 	else
 		warn("[FactoryService] portail RebirthPortal introuvable dans le hub")
+	end
+	-- livre géant de la Brainropedia (hub)
+	local book
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("Model") and d.Name == "Brainropedia" then
+			book = d
+			break
+		end
+	end
+	if book then
+		menuPrompt(book, "Ouvrir", "Brainropedia", "Codex", 18)
+	else
+		warn("[FactoryService] livre Brainropedia introuvable dans le hub")
 	end
 	-- tableau d'améliorations (un par parcelle : chacun ouvre SES améliorations)
 	for _, plot in WorldService.plots do

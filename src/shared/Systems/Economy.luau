@@ -5,13 +5,15 @@ local Shared = script.Parent.Parent
 local GameConfig = require(Shared.Config.GameConfig)
 local Machines = require(Shared.Config.Machines)
 local Upgrades = require(Shared.Config.Upgrades)
+local Codex = require(Shared.Systems.Codex)
 
 local Economy = {}
 
--- Multiplicateur global de revenu : amélioration « Revenus » (Brain Cells), Réacteur, Reality Core, gamepass x2.
+-- Multiplicateur global de revenu : amélioration « Revenus » (Brain Cells), paliers de la Brainropedia,
+-- Réacteur, Reality Core, gamepass x2.
 -- Les Brain Cells ne donnent plus de bonus toutes seules : on les dépense au tableau d'améliorations.
 function Economy.incomeMultiplier(profile): number
-	local mult = Upgrades.incomeMultiplier(profile)
+	local mult = Upgrades.incomeMultiplier(profile) * Codex.incomeMultiplier(profile)
 	local owned = profile.Machines or {}
 	if owned.Reactor then
 		mult *= GameConfig.ReactorIncomeMult
