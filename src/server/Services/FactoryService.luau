@@ -7,6 +7,8 @@
 --   3. dans l'atelier, chaque Brainrot rapporte des BrainCoins chaque seconde
 --   4. les BrainCoins achètent les machines des rangs suivants (boutons au sol ou boutique)
 --   5. atelier plein ? on vend un Brainrot (E dessus, ou depuis « Mes Brainrots »)
+--   6. Fusionneur (rang 4) : 2 ou 3 Brainrots deviennent une nouvelle créature (+ Instabilité)
+--   7. Chambre de mutation (rang 6) : un Brainrot instable à 100 % mute (ERROR / NULL / 404, revenu x2)
 --
 -- Toutes les règles de calcul sont dans Shared/Systems/Economy et Shared/Config.
 
@@ -23,6 +25,8 @@ local Machines = require(Shared.Config.Machines)
 local GameConfig = require(Shared.Config.GameConfig)
 local Economy = require(Shared.Systems.Economy)
 local Codex = require(Shared.Systems.Codex)
+local Fusion = require(Shared.Systems.Fusion)
+local Mutation = require(Shared.Systems.Mutation)
 local Format = require(Shared.Util.Format)
 
 local Services = script.Parent
@@ -59,9 +63,12 @@ type PlayerState = {
 	leaderstats: Folder,
 	connections: { RBXScriptConnection },
 	lastRequest: number,
+	busy: boolean, -- une fusion / mutation est en cours (animation)
+	machinePrompts: { [string]: ProximityPrompt },
 }
 
 local states: { [Player]: PlayerState } = {}
+local setupMachinePrompts: (PlayerState) -> () -- défini plus bas (Fusionneur, Chambre de mutation)
 
 ---------------------------------------------------------------------------
 -- Outils
@@ -92,6 +99,7 @@ local function snapshot(state: PlayerState)
 			Rarity = b.Rarity,
 			Level = b.Level,
 			MutationLevel = b.MutationLevel,
+			Mutation = b.Mutation,
 			Instability = b.Instability,
 			BrainCoinPerSecond = b.BrainCoinPerSecond,
 			SellPrice = Economy.sellPrice(b.BrainCoinPerSecond),
@@ -108,6 +116,9 @@ local function snapshot(state: PlayerState)
 		CodexCount = Codex.count(p),
 		CodexTotal = Codex.total(),
 		Generated = p.Stats.Generated,
+		Fusions = p.Stats.Fusions,
+		Mutations = p.Stats.Mutations,
+		Busy = state.busy,
 	}
 end
 
@@ -461,8 +472,305 @@ local function setupPads(state: PlayerState)
 end
 
 ---------------------------------------------------------------------------
+-- Fusionneur et Chambre de mutation : appuyer sur E ouvre la fenêtre correspondante
+---------------------------------------------------------------------------
+local MACHINE_MENUS = {
+	Fuser = { menu = "Fusion", action = "Fusionner", object = "Fusionneur" },
+	MutationChamber = { menu = "Mutation", action = "Faire muter", object = "Chambre de mutation" },
+}
+
+local function machineModel(state: PlayerState, id: string): Model?
+	local list = state.plot.machines[id]
+	return list and list[1] or nil
+end
+
+setupMachinePrompts = function(state: PlayerState)
+	for id, info in MACHINE_MENUS do
+		if state.profile.Machines[id] and not state.machinePrompts[id] then
+			local model = machineModel(state, id)
+			local anchor = model and PlotService.mainPart(model)
+			if anchor then
+				local prompt = Instance.new("ProximityPrompt")
+				prompt.Name = "MenuPrompt"
+				prompt.ActionText = info.action
+				prompt.ObjectText = info.object
+				prompt.HoldDuration = 0
+				prompt.MaxActivationDistance = 16
+				prompt.RequiresLineOfSight = false
+				prompt.Parent = anchor
+				prompt.Triggered:Connect(function(who)
+					if who == state.player then
+						Remotes.OpenMenu:FireClient(state.player, info.menu)
+					end
+				end)
+				state.machinePrompts[id] = prompt
+			end
+		end
+	end
+end
+
+-- Point d'entrée au-dessus d'une machine (là où les Brainrots plongent / ressortent)
+local function machineTop(state: PlayerState, id: string, height: number): CFrame
+	local model = machineModel(state, id)
+	local base = if model then model.WorldPivot else plotCF(state, 0, 0, 0)
+	return CFrame.new(base.Position + Vector3.new(0, height, 0)) * base.Rotation * CFrame.Angles(0, math.pi, 0)
+end
+
+-- Éclair de lumière + particules sur une machine pendant une fusion / mutation
+local function machineBurst(state: PlayerState, id: string, color: Color3, seconds: number)
+	local model = machineModel(state, id)
+	local anchor = model and PlotService.mainPart(model)
+	if not anchor then
+		return
+	end
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 22
+	light.Brightness = 0
+	light.Parent = anchor
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	emitter.LightEmission = 1
+	emitter.Rate = 60
+	emitter.Lifetime = NumberRange.new(0.4, 0.9)
+	emitter.Speed = NumberRange.new(6, 14)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Size = NumberSequence.new(0.6, 0)
+	emitter.Parent = anchor
+	TweenService:Create(light, TweenInfo.new(seconds / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { Brightness = 8 }):Play()
+	task.delay(seconds, function()
+		emitter.Enabled = false
+		task.wait(1)
+		light:Destroy()
+		emitter:Destroy()
+	end)
+end
+
+-- Retire un Brainrot de l'atelier (données + place), et renvoie son modèle
+local function takeOut(state: PlayerState, brainrotId: string): (any, Model?)
+	local p = state.profile
+	for i, b in p.Brainrots do
+		if b.Id == brainrotId then
+			table.remove(p.Brainrots, i)
+			local slot = state.slotOf[b.Id]
+			if slot then
+				state.slotUsed[slot] = nil
+			end
+			state.slotOf[b.Id] = nil
+			local model = state.models[b.Id]
+			state.models[b.Id] = nil
+			return b, model
+		end
+	end
+	return nil, nil
+end
+
+-- Le modèle arrête de travailler (plus de dandinement ni de bouton Vendre) avant de partir en machine
+local function stopWorking(model: Model)
+	CollectionService:RemoveTag(model, WORKER_TAG)
+	local prompt = model:FindFirstChild("SellPrompt", true)
+	if prompt then
+		prompt:Destroy()
+	end
+end
+
+-- Plonge dans la machine en rétrécissant, puis disparaît
+local function dive(model: Model, target: CFrame)
+	stopWorking(model)
+	local start = model:GetPivot()
+	local mid = CFrame.new(start.Position:Lerp(target.Position, 0.5) + Vector3.new(0, 6, 0)) * start.Rotation
+	travel(model, { start, mid, target }, false, function()
+		local scale = Instance.new("NumberValue")
+		scale.Value = 1
+		scale.Changed:Connect(function(v)
+			if model.Parent then
+				model:ScaleTo(math.max(v, 0.01))
+			end
+		end)
+		local tween = TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Value = 0.05 })
+		tween.Completed:Connect(function()
+			scale:Destroy()
+			model:Destroy()
+		end)
+		tween:Play()
+	end)
+end
+
+-- Fait apparaître le Brainrot au-dessus de la machine puis le fait sauter jusqu'à sa place
+local function emerge(state: PlayerState, b, from: CFrame)
+	local slot = state.slotOf[b.Id]
+	if not slot or states[state.player] ~= state then
+		return
+	end
+	local model = Builder.build(b, from)
+	model.Name = "Brainrot_" .. b.Id
+	model.Parent = state.plot.model
+	state.models[b.Id] = model
+	popIn(model)
+	task.delay(0.6, function()
+		if not model.Parent then
+			return
+		end
+		travel(model, { model:GetPivot(), state.plot.slots[slot] }, true, function()
+			if states[state.player] == state and state.models[b.Id] == model then
+				markWorking(state, b, model)
+			end
+		end)
+	end)
+end
+
+local function reveal(state: PlayerState, kind: string, b, extra: { [string]: any }?)
+	local info = {
+		kind = kind,
+		name = b.Name,
+		rarity = b.Rarity,
+		level = b.Level,
+		mutation = b.Mutation,
+		instability = b.Instability,
+		income = b.BrainCoinPerSecond,
+	}
+	if extra then
+		for k, v in extra do
+			info[k] = v
+		end
+	end
+	Remotes.Reveal:FireClient(state.player, info)
+end
+
+---------------------------------------------------------------------------
 -- Actions du joueur
 ---------------------------------------------------------------------------
+function FactoryService.fuse(state: PlayerState, ids: { any }): (boolean, string?)
+	local p = state.profile
+	if not p.Machines.Fuser then
+		return false, "Achète d'abord le Fusionneur (rang 4)"
+	end
+	if state.busy then
+		return false, "Une machine est déjà en marche, patiente !"
+	end
+	if #ids > Fusion.MaxInputs then
+		return false, "3 Brainrots maximum"
+	end
+	local inputs = {}
+	for _, id in ids do
+		if type(id) ~= "string" then
+			return false, "Choix invalide"
+		end
+		local found
+		for _, b in p.Brainrots do
+			if b.Id == id then
+				found = b
+			end
+		end
+		if not found then
+			return false, "Brainrot introuvable"
+		end
+		table.insert(inputs, found)
+	end
+	local valid, why = Fusion.validate(inputs)
+	if not valid then
+		return false, why
+	end
+	local cost = Fusion.cost(inputs)
+	if p.BrainCoins < cost then
+		return false, `Il faut {Format.short(cost)} BrainCoins pour cette fusion`
+	end
+
+	-- 1. on paie, les parents quittent l'atelier et plongent dans le Fusionneur
+	p.BrainCoins -= cost
+	state.busy = true
+	local top = machineTop(state, "Fuser", 9)
+	for _, b in inputs do
+		local _, model = takeOut(state, b.Id)
+		if model then
+			dive(model, top)
+		end
+	end
+
+	-- 2. la nouvelle créature existe tout de suite dans la sauvegarde (rien n'est perdu si on quitte)
+	local child, upgraded = Fusion.combine(inputs, { luck = Economy.luck(p), world = p.World })
+	table.insert(p.Brainrots, child)
+	local slot = freeSlot(state)
+	if slot then
+		state.slotUsed[slot] = child.Id
+		state.slotOf[child.Id] = slot
+	end
+	p.Stats.Fusions += 1
+	local isNew = Codex.record(p, child)
+	machineBurst(state, "Fuser", Color3.fromHex("#ff3fb4"), GameConfig.FusionSeconds)
+	pushState(state)
+
+	-- 3. elle sort du Fusionneur après l'animation
+	task.delay(GameConfig.FusionSeconds, function()
+		if states[state.player] ~= state then
+			return
+		end
+		state.busy = false
+		emerge(state, child, top)
+		reveal(state, "fusion", child, { upgraded = upgraded, isNew = isNew, ready = Mutation.isReady(child) })
+		if Mutation.isReady(child) then
+			if p.Machines.MutationChamber then
+				notify(state.player, `{child.Name} est instable à 100 % : amène-le dans la Chambre de mutation !`, "rare")
+			else
+				notify(state.player, `{child.Name} est instable à 100 % ! Débloque la Chambre de mutation pour le faire muter.`, "tip")
+			end
+		end
+		for _, gen in state.gens do
+			genStatus(state, gen)
+		end
+		pushState(state)
+	end)
+	return true, nil
+end
+
+function FactoryService.mutate(state: PlayerState, brainrotId: string): (boolean, string?)
+	local p = state.profile
+	if not p.Machines.MutationChamber then
+		return false, "Achète d'abord la Chambre de mutation (rang 6)"
+	end
+	if state.busy then
+		return false, "Une machine est déjà en marche, patiente !"
+	end
+	local b
+	for _, x in p.Brainrots do
+		if x.Id == brainrotId then
+			b = x
+		end
+	end
+	if not b then
+		return false, "Brainrot introuvable"
+	end
+	if not Mutation.isReady(b) then
+		return false, `Pas assez instable ({b.Instability or 0} %) : fusionne-le encore !`
+	end
+
+	state.busy = true
+	local oldName = b.Name
+	Mutation.mutate(b)
+	p.Stats.Mutations += 1
+	local isNew = Codex.record(p, b)
+	local tagColor = Color3.fromHex((Mutation.Info[b.Mutation] or { color = "#ff3fb4" }).color)
+	local top = machineTop(state, "MutationChamber", 5)
+	local model = state.models[b.Id]
+	state.models[b.Id] = nil
+	if model then
+		dive(model, top)
+	end
+	machineBurst(state, "MutationChamber", tagColor, GameConfig.MutationSeconds)
+	pushState(state)
+
+	task.delay(GameConfig.MutationSeconds, function()
+		if states[state.player] ~= state then
+			return
+		end
+		state.busy = false
+		emerge(state, b, top)
+		reveal(state, "mutation", b, { oldName = oldName, isNew = isNew })
+		pushState(state)
+	end)
+	return true, nil
+end
+
 function FactoryService.buy(state: PlayerState, machineId: string): (boolean, string?)
 	local p = state.profile
 	local ok, reason = Economy.canBuy(p, machineId)
@@ -480,6 +788,14 @@ function FactoryService.buy(state: PlayerState, machineId: string): (boolean, st
 	end
 	if table.find(Machines.GeneratorIds, m.id) then
 		setupGenerator(state, m.id)
+	end
+	setupMachinePrompts(state)
+	if m.id == "Fuser" then
+		notify(state.player, "Va au Fusionneur et appuie sur E : choisis 2 ou 3 Brainrots à fusionner !", "tip")
+	elseif m.id == "MutationChamber" then
+		notify(state.player, "Un Brainrot instable à 100 % ? Amène-le dans la Chambre de mutation (E) !", "tip")
+	elseif m.id == "Storage" then
+		notify(state.player, `Stockage : ton atelier a maintenant {Economy.slotCount(p)} places !`, "tip")
 	end
 	-- le Convoyeur change la vitesse et l'emplacement d'attente : on met les générateurs à jour
 	for _, gen in state.gens do
@@ -586,6 +902,8 @@ local function onPlayerAdded(player: Player)
 		leaderstats = makeLeaderstats(player),
 		connections = {},
 		lastRequest = 0,
+		busy = false,
+		machinePrompts = {},
 	}
 	states[player] = state
 
@@ -606,6 +924,7 @@ local function onPlayerAdded(player: Player)
 		end
 	end
 	setupPads(state)
+	setupMachinePrompts(state)
 
 	-- Brainrots de l'atelier
 	for i, b in profile.Brainrots do
@@ -642,6 +961,9 @@ local function onPlayerRemoving(player: Player)
 		end
 		for _, gen in state.gens do
 			teardownGenerator(gen)
+		end
+		for _, prompt in state.machinePrompts do
+			prompt:Destroy()
 		end
 		for _, model in state.models do
 			model:Destroy()
@@ -722,6 +1044,10 @@ local function onRequest(player: Player, action: any, arg: any)
 		ok, message = FactoryService.sell(state, arg)
 	elseif action == "Collect" and type(arg) == "string" then
 		ok, message = FactoryService.collect(state, arg)
+	elseif action == "Fuse" and type(arg) == "table" then
+		ok, message = FactoryService.fuse(state, arg)
+	elseif action == "Mutate" and type(arg) == "string" then
+		ok, message = FactoryService.mutate(state, arg)
 	elseif action == "Home" then
 		sendHome(state)
 		ok = true

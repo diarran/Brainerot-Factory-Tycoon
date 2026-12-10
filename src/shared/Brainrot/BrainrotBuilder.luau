@@ -4,6 +4,8 @@
 --     (modèle "BrainrotAssets" dans ReplicatedStorage ou Workspace), chaque morceau est cloné et placé
 --     grâce à BrainrotMeshes.json (positions, tailles, couleurs, sockets), généré par blender/export_roblox.py.
 --  2. Formes simples (secours) : décrites dans BrainrotCatalog.json, si les modèles ne sont pas importés.
+-- Un Brainrot muté (ERROR / NULL / 404) reçoit en plus son effet de mutation modélisé dans Blender
+-- (pièces Mutation_* du même fichier BrainrotAssets.fbx), qui flotte au-dessus de sa tête.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,6 +16,14 @@ local Builder = {}
 
 local GLITCH_TAG = "BrainrotGlitch"
 Builder.GlitchTag = GLITCH_TAG
+
+-- Couleur de chaque mutation (lumière, contour, particules)
+local MUTATION_COLORS = {
+	ERROR = Color3.fromHex("#ff2b3d"),
+	NULL = Color3.fromHex("#9b3bff"),
+	["404"] = Color3.fromHex("#22e6ff"),
+}
+Builder.MutationColors = MUTATION_COLORS
 
 local function v3(t)
 	return Vector3.new(t[1], t[2], t[3])
@@ -266,39 +276,63 @@ local function addEffect(effectId: string, target: BasePart, effectColor: Color3
 	end
 end
 
+-- Particules et lumière d'un Brainrot muté (l'effet 3D, lui, vient de Blender)
+local function addMutationFx(tag: string, target: BasePart)
+	local color = MUTATION_COLORS[tag] or Color3.new(1, 0, 1)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "MutationGlitch"
+	emitter.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	emitter.LightEmission = 0.9
+	emitter.Rate = 10
+	emitter.Lifetime = NumberRange.new(0.15, 0.4)
+	emitter.Speed = NumberRange.new(1, 4)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Size = NumberSequence.new(0.35, 0)
+	emitter.Shape = Enum.ParticleEmitterShape.Box
+	emitter.Parent = target
+	local light = Instance.new("PointLight")
+	light.Name = "MutationLight"
+	light.Color = color
+	light.Brightness = 2
+	light.Range = 12
+	light.Parent = target
+end
+
 local function addLabel(model: Model, brainrot, rarity, height: number)
+	local instability = brainrot.Instability or 0
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
-	gui.Size = UDim2.fromOffset(220, 70)
+	gui.Size = UDim2.fromOffset(220, if instability > 0 then 88 else 70)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, height + 1.6, 0)
 	gui.AlwaysOnTop = false
 	gui.MaxDistance = 60
 
+	local rowScale = if instability > 0 then 70 / 88 else 1
 	local name = Instance.new("TextLabel")
-	name.Size = UDim2.new(1, 0, 0.42, 0)
+	name.Size = UDim2.new(1, 0, 0.42 * rowScale, 0)
 	name.BackgroundTransparency = 1
 	name.Font = Enum.Font.FredokaOne
 	name.TextScaled = true
-	name.TextColor3 = Color3.new(1, 1, 1)
+	name.TextColor3 = if brainrot.Mutation then MUTATION_COLORS[brainrot.Mutation] or Color3.new(1, 1, 1) else Color3.new(1, 1, 1)
 	name.TextStrokeTransparency = 0.2
 	name.Text = brainrot.Name
 	name.Parent = gui
 
 	local rar = Instance.new("TextLabel")
 	rar.Name = "Rarity"
-	rar.Position = UDim2.new(0, 0, 0.42, 0)
-	rar.Size = UDim2.new(1, 0, 0.3, 0)
+	rar.Position = UDim2.new(0, 0, 0.42 * rowScale, 0)
+	rar.Size = UDim2.new(1, 0, 0.3 * rowScale, 0)
 	rar.BackgroundTransparency = 1
 	rar.Font = Enum.Font.FredokaOne
 	rar.TextScaled = true
 	rar.TextColor3 = Color3.fromHex(rarity.color)
 	rar.TextStrokeTransparency = 0.3
-	rar.Text = rarity.name
+	rar.Text = if (brainrot.Level or 1) > 1 then `{rarity.name} · Niv. {brainrot.Level}` else rarity.name
 	rar.Parent = gui
 
 	local income = Instance.new("TextLabel")
-	income.Position = UDim2.new(0, 0, 0.72, 0)
-	income.Size = UDim2.new(1, 0, 0.28, 0)
+	income.Position = UDim2.new(0, 0, 0.72 * rowScale, 0)
+	income.Size = UDim2.new(1, 0, 0.28 * rowScale, 0)
 	income.BackgroundTransparency = 1
 	income.Font = Enum.Font.GothamBold
 	income.TextScaled = true
@@ -306,6 +340,21 @@ local function addLabel(model: Model, brainrot, rarity, height: number)
 	income.TextStrokeTransparency = 0.4
 	income.Text = `+{brainrot.BrainCoinPerSecond} BrainCoins/s`
 	income.Parent = gui
+
+	if instability > 0 then
+		-- jauge d'Instabilité : à 100 %, direction la Chambre de mutation
+		local unstable = Instance.new("TextLabel")
+		unstable.Name = "Instability"
+		unstable.Position = UDim2.new(0, 0, 1 - 18 / 88, 0)
+		unstable.Size = UDim2.new(1, 0, 18 / 88, 0)
+		unstable.BackgroundTransparency = 1
+		unstable.Font = Enum.Font.GothamBold
+		unstable.TextScaled = true
+		unstable.TextColor3 = if instability >= 100 then Color3.fromHex("#ff3fb4") else Color3.fromHex("#ffb347")
+		unstable.TextStrokeTransparency = 0.4
+		unstable.Text = if instability >= 100 then "☢ Instable 100 % : prêt à muter !" else `☢ Instabilité {instability} %`
+		unstable.Parent = gui
+	end
 
 	gui.Parent = model.PrimaryPart
 end
@@ -375,6 +424,17 @@ function Builder.build(brainrot, cframe: CFrame?): Model
 		local neckY = bodyMesh.sockets.neck and bodyMesh.sockets.neck[2] or 4
 		local topY = headMesh.sockets.top and headMesh.sockets.top[2] or 1
 		totalHeight = neckY * scale + topY * hs
+		-- effet de mutation modélisé dans Blender, au-dessus de la tête
+		local mutMesh = brainrot.Mutation and Meshes.Mutations and Meshes.Mutations[brainrot.Mutation]
+		if mutMesh and hasAllPieces(mutMesh) then
+			local mutFolder = Instance.new("Model")
+			mutFolder.Name = "Mutation"
+			mutFolder.Parent = model
+			local topCF = socketCF(neck, headMesh.sockets, "top", hs)
+			placePieces(mutMesh, mutFolder, topCF, hs)
+			mutFolder.WorldPivot = topCF -- WorldFx le fait tourner autour de ce point
+			totalHeight += 1.9 * hs
+		end
 	else
 		-- Formes simples (secours)
 		mainPart = buildParts(body.parts, bodyFolder, bodyColor, bodyMaterial, origin, scale)
@@ -409,12 +469,20 @@ function Builder.build(brainrot, cframe: CFrame?): Model
 	if effect and mainPart then
 		addEffect(effect.id, mainPart)
 	end
-	if brainrot.Effect == "Glitch" or brainrot.Rarity == "Impossible" then
+	if brainrot.Effect == "Glitch" or brainrot.Rarity == "Impossible" or brainrot.Mutation then
 		model:SetAttribute(GLITCH_TAG, true)
 	end
+	if brainrot.Mutation and mainPart then
+		addMutationFx(brainrot.Mutation, mainPart)
+	end
 
-	-- Contour lumineux pour les hautes raretés
-	if Catalog.rarityRank(rarity.id) >= 4 then
+	-- Contour lumineux : couleur de la mutation, sinon hautes raretés
+	if brainrot.Mutation then
+		local highlight = Instance.new("Highlight")
+		highlight.FillTransparency = 1
+		highlight.OutlineColor = MUTATION_COLORS[brainrot.Mutation] or Color3.new(1, 0, 1)
+		highlight.Parent = model
+	elseif Catalog.rarityRank(rarity.id) >= 4 then
 		local highlight = Instance.new("Highlight")
 		highlight.FillTransparency = 1
 		highlight.OutlineColor = Color3.fromHex(rarity.color)
@@ -430,6 +498,8 @@ function Builder.build(brainrot, cframe: CFrame?): Model
 	model:SetAttribute("CodexId", brainrot.CodexId)
 	model:SetAttribute("Height", totalHeight)
 	model:SetAttribute("UsesBlenderMeshes", useMeshes)
+	model:SetAttribute("Mutation", brainrot.Mutation)
+	model:SetAttribute("Instability", brainrot.Instability or 0)
 
 	return model
 end

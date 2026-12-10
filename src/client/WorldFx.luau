@@ -2,6 +2,8 @@
 --   * au-dessus de chaque générateur du joueur : barre de progression + état (prêt, atelier plein...)
 --   * les Brainrots de l'atelier se dandinent en travaillant
 --   * des « +X » s'envolent au-dessus des Brainrots du joueur quand ils rapportent des BrainCoins
+--   * Brainrots mutés : l'effet de mutation tourne au-dessus de la tête et le Brainrot « bugue » de temps en temps
+--   * Brainrots instables à 100 % : ils tremblent (prêts pour la Chambre de mutation)
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -116,7 +118,19 @@ end
 ---------------------------------------------------------------------------
 -- Brainrots au travail
 ---------------------------------------------------------------------------
-type Worker = { model: Model, home: CFrame, phase: number, nextPop: number, mine: boolean }
+type Worker = {
+	model: Model,
+	home: CFrame,
+	phase: number,
+	nextPop: number,
+	mine: boolean,
+	mutation: Model?, -- effet de mutation (modèle Blender) qui tourne
+	mutationOffset: CFrame?,
+	glitchy: boolean,
+	unstable: boolean,
+	glitchUntil: number,
+	nextGlitch: number,
+}
 local workers: { [Model]: Worker } = {}
 
 local function addWorker(model: Instance)
@@ -127,12 +141,20 @@ local function addWorker(model: Instance)
 	if typeof(home) ~= "CFrame" then
 		return
 	end
+	local mutation = model:FindFirstChild("Mutation")
+	local mutationModel = if mutation and mutation:IsA("Model") then mutation else nil
 	workers[model] = {
 		model = model,
 		home = home,
 		phase = math.random() * math.pi * 2,
 		nextPop = os.clock() + math.random() * POP_EVERY,
 		mine = model:GetAttribute("OwnerUserId") == player.UserId,
+		mutation = mutationModel,
+		mutationOffset = if mutationModel then model:GetPivot():ToObjectSpace(mutationModel:GetPivot()) else nil,
+		glitchy = model:GetAttribute("Mutation") ~= nil,
+		unstable = (model:GetAttribute("Instability") or 0) >= 100,
+		glitchUntil = 0,
+		nextGlitch = os.clock() + 1 + math.random() * 3,
 	}
 end
 
@@ -189,7 +211,25 @@ local function updateWorkers(dt: number)
 			local s = t * 4 + w.phase
 			local bob = math.abs(math.sin(s)) * 0.45
 			local sway = math.sin(s * 0.5) * math.rad(6)
-			model:PivotTo(w.home * CFrame.new(0, bob, 0) * CFrame.Angles(0, sway, 0))
+			local cf = w.home * CFrame.new(0, bob, 0) * CFrame.Angles(0, sway, 0)
+			if w.unstable then
+				-- tremblement : trop d'Instabilité !
+				cf *= CFrame.new((math.random() - 0.5) * 0.25, 0, (math.random() - 0.5) * 0.25)
+			end
+			if w.glitchy then
+				-- « bug » : un petit saut de côté de temps en temps, comme une image qui saute
+				if t >= w.nextGlitch then
+					w.glitchUntil = t + 0.12 + math.random() * 0.12
+					w.nextGlitch = t + 1.2 + math.random() * 2.5
+				end
+				if t < w.glitchUntil then
+					cf *= CFrame.new((math.random() - 0.5) * 0.9, (math.random() - 0.3) * 0.4, 0) * CFrame.Angles(0, (math.random() - 0.5) * 0.5, 0)
+				end
+			end
+			model:PivotTo(cf)
+			if w.mutation and w.mutationOffset and w.mutation.Parent then
+				w.mutation:PivotTo(cf * w.mutationOffset * CFrame.Angles(0, t * 1.4, 0) * CFrame.new(0, math.sin(t * 2) * 0.15, 0))
+			end
 			if w.mine and t >= w.nextPop then
 				w.nextPop = t + POP_EVERY
 				popCoins(w)

@@ -12,8 +12,9 @@ export type Brainrot = {
 	Name: string,
 	Level: number,
 	Rarity: string,
-	MutationLevel: number, -- 0 = normal. Rempli par le futur système de mutation.
-	Instability: number, -- 0..100. Augmente à chaque fusion (futur).
+	MutationLevel: number, -- 0 = normal, +1 à chaque passage dans la Chambre de mutation (revenu x2 à chaque fois)
+	Mutation: string?, -- « ERROR », « NULL » ou « 404 » (nil = pas muté)
+	Instability: number, -- 0..100. Augmente à chaque fusion (10 / 25 / 50 / 100).
 	BrainCoinPerSecond: number,
 	World: string,
 	Body: string,
@@ -34,7 +35,7 @@ export type Options = {
 }
 
 local BASE_INCOME = 1 -- BrainCoins / seconde pour un Commun "moyen"
-local LEVEL_BONUS = 0.25 -- +25 % de revenu par niveau au-dessus de 1
+local LEVEL_BONUS = 1 -- +100 % de revenu par niveau au-dessus de 1 (niveau 3 = x3) ; les niveaux viennent des fusions
 
 local Generator = {}
 
@@ -66,12 +67,14 @@ function Generator.rollRarity(rng: Random, luck: number?): Catalog.Entry
 	end)
 end
 
-function Generator.makeName(body: Catalog.Entry, head: Catalog.Entry, accessory: Catalog.Entry): string
+function Generator.makeName(body: Catalog.Entry, head: Catalog.Entry, accessory: Catalog.Entry, mutation: string?): string
 	-- Exemple du cahier des charges : tête TV + corps Banana + Rocket = "TV Banana Rocket"
+	-- Muté : le mot de la mutation se glisse avant le corps = "TV ERROR Banana Rocket"
+	local bodyName = if mutation then `{mutation} {body.name}` else body.name
 	if head.id == body.id then
-		return `Giga {body.name} {accessory.name}`
+		return `Giga {bodyName} {accessory.name}`
 	end
-	return `{head.name} {body.name} {accessory.name}`
+	return `{head.name} {bodyName} {accessory.name}`
 end
 
 function Generator.codexId(bodyId: string, headId: string, accessoryId: string): string
@@ -99,7 +102,7 @@ function Generator.computeIncome(b: {
 
 	local income = BASE_INCOME * rarity.mult * body.mult * head.mult * acc.mult * effect.mult * color.mult
 	income *= 1 + LEVEL_BONUS * (b.Level - 1)
-	-- Futur : bonus de mutation (x2 par niveau de mutation par exemple)
+	-- Mutation : x2 par niveau de mutation
 	if b.MutationLevel and b.MutationLevel > 0 then
 		income *= 2 ^ b.MutationLevel
 	end
@@ -107,7 +110,7 @@ function Generator.computeIncome(b: {
 end
 
 function Generator.generate(options: Options?): Brainrot
-	local opts = options or {}
+	local opts: Options = options or {}
 	local rng = opts.rng or Random.new()
 
 	local rarity = if opts.forceRarity

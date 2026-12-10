@@ -32,7 +32,9 @@ function Economy.slotCount(profile): number
 	if profile.GamePasses and profile.GamePasses.ExtraSlot then
 		slots += 2
 	end
-	-- futur : le Stockage (rang 5) ajoutera des emplacements
+	if profile.Machines and profile.Machines.Storage then
+		slots += GameConfig.StorageSlots
+	end
 	return math.min(slots, GameConfig.MaxSlots)
 end
 

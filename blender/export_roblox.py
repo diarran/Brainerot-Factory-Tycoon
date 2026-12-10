@@ -1,5 +1,7 @@
 """Exporte toutes les pièces pour Roblox.
 
+Pièces : corps, têtes, accessoires (brainrot_parts.py) et effets de mutation (mutation_parts.py).
+
 Sortie :
   build/BrainrotAssets.fbx                 -> à importer dans Roblox Studio (Fichier > Importer 3D)
   src/shared/Data/BrainrotMeshes.json      -> positions, tailles, couleurs et sockets de chaque morceau
@@ -20,6 +22,7 @@ from brainrot_lib import reset
 import brainrot_lib
 brainrot_lib.DETAIL = 0.6
 import brainrot_parts as P
+import mutation_parts as MP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -94,12 +97,15 @@ def process(kind, pid, coll, primary_hex, export_coll):
     return pieces, sockets
 
 
+KINDS = ("Bodies", "Heads", "Accessories", "Mutations")
+
+
 def main():
     reset()
     export_coll = bpy.data.collections.new("EXPORT")
     bpy.context.scene.collection.children.link(export_coll)
     import inspect
-    manifest = {"version": 1, "meshRotationY": 180, "Bodies": {}, "Heads": {}, "Accessories": {}}
+    manifest = {"version": 1, "meshRotationY": 180, "Bodies": {}, "Heads": {}, "Accessories": {}, "Mutations": {}}
     for kind, table, key in (("Body", P.BODIES, "Bodies"), ("Head", P.HEADS, "Heads")):
         for pid, fn in table.items():
             main_hex = inspect.signature(fn).parameters["main"].default
@@ -114,16 +120,21 @@ def main():
         coll = fn()
         pieces, sockets = process("Accessory", pid, coll, None, export_coll)
         manifest["Accessories"][pid] = {"anchor": anchor, "pieces": pieces}
-    total = sum(p["tris"] for k in ("Bodies", "Heads", "Accessories") for e in manifest[k].values() for p in e["pieces"])
-    biggest = max((p["tris"], p["name"]) for k in ("Bodies", "Heads", "Accessories") for e in manifest[k].values() for p in e["pieces"])
-    print("pieces:", sum(len(e["pieces"]) for k in ("Bodies", "Heads", "Accessories") for e in manifest[k].values()), "tris:", total, "max:", biggest)
+    # effets de mutation (ERROR / NULL / 404) : flottent au-dessus de la tête (comme un accessoire « top »)
+    for tag, fn in MP.MUTATIONS.items():
+        coll = fn()
+        pieces, sockets = process("Mutation", clean(tag) or tag, coll, None, export_coll)
+        manifest["Mutations"][tag] = {"anchor": "top", "pieces": pieces}
+    total = sum(p["tris"] for k in KINDS for e in manifest[k].values() for p in e["pieces"])
+    biggest = max((p["tris"], p["name"]) for k in KINDS for e in manifest[k].values() for p in e["pieces"])
+    print("pieces:", sum(len(e["pieces"]) for k in KINDS for e in manifest[k].values()), "tris:", total, "max:", biggest)
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
     for ob in bpy.context.scene.objects:
         ob.select_set(ob.users_collection[0] == export_coll)
     bpy.ops.export_scene.fbx(filepath=os.path.join(ROOT, "build", "BrainrotAssets.fbx"), use_selection=True,
                              axis_forward="-Z", axis_up="Y", apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
                              mesh_smooth_type="FACE", object_types={"MESH"}, path_mode="STRIP")
-    for k in ("Bodies", "Heads", "Accessories"):
+    for k in KINDS:
         for e in manifest[k].values():
             for p in e["pieces"]:
                 p.pop("tris")

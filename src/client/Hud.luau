@@ -1,7 +1,8 @@
 -- Hud : l'interface du joueur (construite par code, pas d'images à importer).
 --   * en haut : BrainCoins + revenu par seconde
---   * à gauche : boutons Usine, Mes Brainrots, Brainropedia, Mon usine (retour à la parcelle)
---   * fenêtres : boutique des machines, liste des Brainrots (vente), Brainropedia
+--   * à gauche : boutons Usine, Mes Brainrots, Fusion, Mutation, Brainropedia, Mon usine (retour à la parcelle)
+--   * fenêtres : boutique des machines, liste des Brainrots (vente), Fusionneur, Chambre de mutation, Brainropedia
+--   * grande annonce quand une nouvelle créature sort d'une machine
 --   * messages : petites bulles sous les BrainCoins
 
 local Players = game:GetService("Players")
@@ -14,6 +15,8 @@ local Catalog = require(Shared.Brainrot.Catalog)
 local Generator = require(Shared.Brainrot.BrainrotGenerator)
 local Machines = require(Shared.Config.Machines)
 local Economy = require(Shared.Systems.Economy)
+local Fusion = require(Shared.Systems.Fusion)
+local Mutation = require(Shared.Systems.Mutation)
 local Format = require(Shared.Util.Format)
 
 local player = Players.LocalPlayer
@@ -213,7 +216,9 @@ local function row(list: ScrollingFrame, order: number, accent: Color3): Frame
 	}, { corner(14), stroke(accent, 2) })
 end
 
-local function act(action: string, arg: string?)
+local detailText: (any) -> string
+
+local function act(action: string, arg: any)
 	task.spawn(function()
 		local ok, result = pcall(function()
 			return request:InvokeServer(action, arg)
@@ -222,6 +227,34 @@ local function act(action: string, arg: string?)
 			Hud.toast(result.message, "error")
 		end
 	end)
+end
+
+-- « Niv. 3 · ☢ 50 % · +12 / s »
+detailText = function(b): string
+	local parts = {}
+	if (b.Level or 1) > 1 then
+		table.insert(parts, `Niv. {b.Level}`)
+	end
+	if b.Mutation then
+		table.insert(parts, if (b.MutationLevel or 1) > 1 then `{b.Mutation} x{b.MutationLevel}` else b.Mutation)
+	end
+	if (b.Instability or 0) > 0 then
+		table.insert(parts, `☢ {b.Instability} %`)
+	end
+	table.insert(parts, `+{Format.short(b.BrainCoinPerSecond)} / s`)
+	return table.concat(parts, "  ·  ")
+end
+
+-- Petite jauge d'Instabilité (0 -> 100 %) dans une ligne
+local function instabilityBar(parent: Instance, position: UDim2, size: UDim2, value: number)
+	local back = new("Frame", { Position = position, Size = size, BackgroundColor3 = Color3.fromRGB(20, 12, 44), Parent = parent }, { corner(8) })
+	local ready = value >= Mutation.Threshold
+	new("Frame", {
+		Size = UDim2.fromScale(math.clamp(value / 100, 0, 1), 1),
+		BackgroundColor3 = if ready then COLORS.pink else Color3.fromRGB(255, 160, 60),
+		Parent = back,
+	}, { corner(8) })
+	return back
 end
 
 -- Boutique des machines
@@ -285,13 +318,167 @@ inventory.refresh = function()
 		label({
 			Position = UDim2.new(0, 14, 0, 42),
 			Size = UDim2.new(1, -200, 0, 26),
-			Text = `{rarity and rarity.name or b.Rarity}  ·  +{Format.short(b.BrainCoinPerSecond)} / s`,
+			Text = `{rarity and rarity.name or b.Rarity}  ·  {detailText(b)}`,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = color,
 			Parent = r,
 		})
 		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(160, 58), Text = `Vendre\n+{Format.short(b.SellPrice)}`, BackgroundColor3 = COLORS.pink, MaxText = 20 }, function()
 			act("Sell", b.Id)
+		end).Parent = r
+	end
+end
+
+-- Fusionneur : on coche 2 ou 3 Brainrots, on voit le coût et l'Instabilité, puis « Fusionner ! »
+local fusion = makeWindow("Fusion", "🧬 Fusionneur", COLORS.pink)
+local selected: { string } = {}
+fusion.list.Size = UDim2.new(1, -24, 1, -170)
+local fuseBar = new("Frame", {
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 12, 1, -12),
+	Size = UDim2.new(1, -24, 0, 68),
+	BackgroundColor3 = COLORS.panelLight,
+	Parent = fusion.frame,
+}, { corner(14), stroke(COLORS.pink, 2) })
+local fuseInfo = label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -230, 1, -12), Text = "", TextXAlignment = Enum.TextXAlignment.Left, RichText = true, Parent = fuseBar })
+new("UITextSizeConstraint", { MaxTextSize = 18, Parent = fuseInfo })
+local fuseButton = button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(200, 54), Text = "Fusionner !", BackgroundColor3 = COLORS.gray, MaxText = 24 }, function()
+	if not state or #selected < Fusion.MinInputs or state.Busy then
+		return
+	end
+	local ids = table.clone(selected)
+	table.clear(selected)
+	fusion.frame.Visible = false
+	act("Fuse", ids)
+end)
+fuseButton.Parent = fuseBar
+
+local function findBrainrot(id: string)
+	for _, b in state.Brainrots do
+		if b.Id == id then
+			return b
+		end
+	end
+	return nil
+end
+
+fusion.refresh = function()
+	if not state then
+		return
+	end
+	clearList(fusion.list)
+	-- on oublie les Brainrots vendus / déjà fusionnés
+	for i = #selected, 1, -1 do
+		if not findBrainrot(selected[i]) then
+			table.remove(selected, i)
+		end
+	end
+	if not state.Machines.Fuser then
+		fusion.subtitle.Text = "Débloque le Fusionneur (rang 4) dans l'Usine pour fusionner tes Brainrots."
+	else
+		fusion.subtitle.Text = `Choisis 2 ou 3 Brainrots ({#selected} / 3). La créature prend un morceau de chacun !`
+	end
+	local chosen = {}
+	for _, id in selected do
+		table.insert(chosen, findBrainrot(id))
+	end
+	if #chosen >= Fusion.MinInputs then
+		local cost = Fusion.cost(chosen)
+		local chance = math.floor(Fusion.upgradeChance(chosen, 1) * 100 + 0.5)
+		local level = 0
+		for _, b in chosen do
+			level += b.Level or 1
+		end
+		local costColor = if targetCoins >= cost then "#7dff7a" else "#ff6070"
+		fuseInfo.Text = `Coût : <font color="{costColor}">🧠 {Format.short(cost)}</font>   Niv. {level}\n`
+			.. `☢ Instabilité → {Fusion.instabilityFor(chosen)} %   ⭐ Rareté + : {chance} %`
+		fuseButton.BackgroundColor3 = if targetCoins >= cost and not state.Busy then COLORS.green else COLORS.gray
+	else
+		fuseInfo.Text = "Touche les Brainrots à mélanger.\nPlus ils sont rares, plus la fusion est chère !"
+		fuseButton.BackgroundColor3 = COLORS.gray
+	end
+
+	local sorted = table.clone(state.Brainrots)
+	table.sort(sorted, function(a, b)
+		return a.BrainCoinPerSecond > b.BrainCoinPerSecond
+	end)
+	if #sorted < 2 then
+		label({ Size = UDim2.new(1, 0, 0, 40), Text = "Il te faut au moins 2 Brainrots dans l'atelier.", Parent = fusion.list })
+	end
+	for i, b in sorted do
+		local rarity = Catalog.get("Rarity", b.Rarity)
+		local color = if rarity then Color3.fromHex(rarity.color) else COLORS.white
+		local isOn = table.find(selected, b.Id) ~= nil
+		local r = row(fusion.list, i, if isOn then COLORS.pink else color)
+		if isOn then
+			r.BackgroundColor3 = Color3.fromRGB(110, 40, 120)
+		end
+		label({ Position = UDim2.new(0, 14, 0, 6), Size = UDim2.new(1, -150, 0, 30), Text = b.Name, TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+		label({ Position = UDim2.new(0, 14, 0, 36), Size = UDim2.new(1, -150, 0, 20), Text = `{rarity and rarity.name or b.Rarity}  ·  {detailText(b)}`, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = color, Parent = r })
+		instabilityBar(r, UDim2.new(0, 14, 0, 60), UDim2.new(1, -150, 0, 8), b.Instability or 0)
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(120, 54), Text = if isOn then "✓ Choisi" else "Choisir", BackgroundColor3 = if isOn then COLORS.pink else COLORS.gray, MaxText = 20 }, function()
+			local at = table.find(selected, b.Id)
+			if at then
+				table.remove(selected, at)
+			elseif #selected < Fusion.MaxInputs then
+				table.insert(selected, b.Id)
+			else
+				Hud.toast("3 Brainrots maximum par fusion", "error")
+			end
+			fusion.refresh()
+		end).Parent = r
+	end
+end
+
+-- Chambre de mutation : les Brainrots instables à 100 % peuvent muter
+local mutation = makeWindow("Mutation", "☢️ Chambre de mutation", Color3.fromRGB(120, 255, 90))
+mutation.refresh = function()
+	if not state then
+		return
+	end
+	clearList(mutation.list)
+	if not state.Machines.MutationChamber then
+		mutation.subtitle.Text = "Débloque la Chambre de mutation (rang 6) dans l'Usine."
+	else
+		mutation.subtitle.Text = "À 100 % d'Instabilité, un Brainrot peut muter : ERROR, NULL ou 404, revenu x2 !"
+	end
+	local list = {}
+	for _, b in state.Brainrots do
+		if (b.Instability or 0) > 0 or b.Mutation then
+			table.insert(list, b)
+		end
+	end
+	table.sort(list, function(a, b)
+		return (a.Instability or 0) > (b.Instability or 0)
+	end)
+	if #list == 0 then
+		label({ Size = UDim2.new(1, 0, 0, 60), Text = "Aucun Brainrot instable. Chaque fusion ajoute de l'Instabilité : 10 → 25 → 50 → 100 % !", TextWrapped = true, Parent = mutation.list })
+	end
+	for i, b in list do
+		local ready = Mutation.isReady(b)
+		local tagInfo = b.Mutation and Mutation.Info[b.Mutation]
+		local color = if tagInfo then Color3.fromHex(tagInfo.color) elseif ready then COLORS.pink else Color3.fromRGB(255, 160, 60)
+		local r = row(mutation.list, i, color)
+		label({ Position = UDim2.new(0, 14, 0, 6), Size = UDim2.new(1, -190, 0, 30), Text = b.Name, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if tagInfo then color else COLORS.white, Parent = r })
+		label({ Position = UDim2.new(0, 14, 0, 36), Size = UDim2.new(1, -190, 0, 20), Text = detailText(b), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = color, Parent = r })
+		instabilityBar(r, UDim2.new(0, 14, 0, 60), UDim2.new(1, -190, 0, 8), b.Instability or 0)
+		local canMutate = ready and state.Machines.MutationChamber and not state.Busy
+		button({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.fromOffset(160, 54),
+			Text = if ready then "☢ Muter !" else `{b.Instability or 0} %`,
+			BackgroundColor3 = if canMutate then COLORS.green else COLORS.gray,
+			MaxText = 22,
+		}, function()
+			if canMutate then
+				mutation.frame.Visible = false
+				act("Mutate", b.Id)
+			elseif ready then
+				Hud.toast("Débloque d'abord la Chambre de mutation (rang 6)", "error")
+			else
+				Hud.toast("Fusionne-le encore pour atteindre 100 % d'Instabilité", "info")
+			end
 		end).Parent = r
 	end
 end
@@ -324,7 +511,7 @@ codex.refresh = function()
 			local rarity = Catalog.get("Rarity", e.Rarity)
 			local color = if rarity then Color3.fromHex(rarity.color) else COLORS.white
 			local r = new("Frame", { Size = UDim2.new(1, -10, 0, 44), BackgroundColor3 = COLORS.panelLight, LayoutOrder = i, Parent = codex.list }, { corner(12), stroke(color, 2) })
-			label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0.65, -12, 1, -12), Text = name, TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+			label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0.65, -12, 1, -12), Text = if e.Mutated then `☢ {name}` else name, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if e.Mutated then COLORS.pink else COLORS.white, Parent = r })
 			label({ Position = UDim2.new(0.65, 0, 0, 6), Size = UDim2.new(0.35, -12, 1, -12), Text = rarity and rarity.name or e.Rarity, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = color, Parent = r })
 		end
 	end)
@@ -348,16 +535,16 @@ local side = new("Frame", {
 	Name = "Menu",
 	AnchorPoint = Vector2.new(0, 0.5),
 	Position = UDim2.new(0, 10, 0.5, 0),
-	Size = UDim2.fromOffset(84, 4 * 92),
+	Size = UDim2.fromOffset(84, 6 * 78),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 
 local function sideButton(order: number, icon: string, text: string, color: Color3, onClick: () -> ())
-	local b = button({ Size = UDim2.fromOffset(84, 84), Text = "", BackgroundColor3 = color, LayoutOrder = order }, onClick)
+	local b = button({ Size = UDim2.fromOffset(84, 70), Text = "", BackgroundColor3 = color, LayoutOrder = order }, onClick)
 	stroke(COLORS.white, 3).Parent = b
-	label({ Position = UDim2.new(0, 0, 0, 4), Size = UDim2.new(1, 0, 0, 46), Text = icon, Parent = b })
-	label({ Position = UDim2.new(0, 4, 0, 52), Size = UDim2.new(1, -8, 0, 24), Text = text, Parent = b })
+	label({ Position = UDim2.new(0, 0, 0, 3), Size = UDim2.new(1, 0, 0, 38), Text = icon, Parent = b })
+	label({ Position = UDim2.new(0, 4, 0, 43), Size = UDim2.new(1, -8, 0, 22), Text = text, Parent = b })
 	b.Parent = side
 	return b
 end
@@ -367,12 +554,98 @@ end)
 sideButton(2, "👾", "Brainrots", COLORS.pink, function()
 	toggle("Inventory")
 end)
-sideButton(3, "📖", "Codex", Color3.fromRGB(220, 160, 30), function()
+sideButton(3, "🧬", "Fusion", Color3.fromRGB(200, 50, 150), function()
+	toggle("Fusion")
+end)
+sideButton(4, "☢️", "Mutation", Color3.fromRGB(60, 170, 60), function()
+	toggle("Mutation")
+end)
+sideButton(5, "📖", "Codex", Color3.fromRGB(220, 160, 30), function()
 	toggle("Codex")
 end)
-sideButton(4, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
+sideButton(6, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
 	act("Home")
 end)
+
+-- Petits écrans (téléphone en paysage) : le menu de gauche rétrécit pour tenir en hauteur
+local sideScale = new("UIScale", { Parent = side })
+local function fitSide()
+	local camera = workspace.CurrentCamera
+	local height = if camera then camera.ViewportSize.Y else 600
+	sideScale.Scale = math.clamp((height - 60) / (6 * 78), 0.55, 1)
+end
+
+-- Ouvre une fenêtre (appelé quand on appuie sur E devant le Fusionneur ou la Chambre de mutation)
+function Hud.openMenu(name: string)
+	if windows[name] and not windows[name].frame.Visible then
+		toggle(name)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Grande annonce : nouvelle créature sortie du Fusionneur / de la Chambre de mutation
+---------------------------------------------------------------------------
+local revealFrame = new("Frame", {
+	Name = "Reveal",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.42),
+	Size = UDim2.new(0.9, 0, 0, 190),
+	BackgroundColor3 = COLORS.panel,
+	BackgroundTransparency = 0.05,
+	Visible = false,
+	ZIndex = 10,
+	Parent = gui,
+}, { corner(24), new("UISizeConstraint", { MaxSize = Vector2.new(460, 190) }) })
+local revealStroke = stroke(COLORS.pink, 5)
+revealStroke.Parent = revealFrame
+local revealScale = new("UIScale", { Scale = 1, Parent = revealFrame })
+local revealTitle = label({ Position = UDim2.new(0, 16, 0, 10), Size = UDim2.new(1, -32, 0, 40), Text = "", ZIndex = 11, Parent = revealFrame })
+local revealName = label({ Position = UDim2.new(0, 16, 0, 54), Size = UDim2.new(1, -32, 0, 50), Text = "", ZIndex = 11, Parent = revealFrame })
+local revealInfo = label({ Position = UDim2.new(0, 16, 0, 108), Size = UDim2.new(1, -32, 0, 30), Text = "", RichText = true, ZIndex = 11, Parent = revealFrame })
+local revealExtra = label({ Position = UDim2.new(0, 16, 0, 142), Size = UDim2.new(1, -32, 0, 30), Text = "", TextColor3 = COLORS.cyan, ZIndex = 11, Parent = revealFrame })
+local revealToken = 0
+
+function Hud.reveal(info)
+	revealToken += 1
+	local token = revealToken
+	local rarity = Catalog.get("Rarity", info.rarity)
+	local rarityColor = if rarity then Color3.fromHex(rarity.color) else COLORS.white
+	local tagInfo = info.mutation and Mutation.Info[info.mutation]
+	local accent = if info.kind == "mutation" and tagInfo then Color3.fromHex(tagInfo.color) else COLORS.pink
+	revealStroke.Color = accent
+	revealTitle.TextColor3 = accent
+	revealTitle.Text = if info.kind == "mutation" then `☢ MUTATION {info.mutation} !` else "🧬 NOUVELLE CRÉATURE !"
+	revealName.Text = info.name
+	revealName.TextColor3 = if tagInfo then Color3.fromHex(tagInfo.color) else COLORS.white
+	revealInfo.Text = `<font color="#{rarityColor:ToHex()}">{rarity and rarity.name or info.rarity}</font>  ·  Niv. {info.level}  ·  <font color="#7dff7a">+{Format.short(info.income)} / s</font>`
+	local extras = {}
+	if info.upgraded then
+		table.insert(extras, "⭐ Rareté supérieure !")
+	end
+	if info.isNew then
+		table.insert(extras, "📖 Nouvelle fiche !")
+	end
+	if info.kind == "fusion" then
+		table.insert(extras, if info.ready then "☢ Instable 100 % : prêt à muter !" else `☢ Instabilité {info.instability} %`)
+	else
+		table.insert(extras, "Revenu x2 !")
+	end
+	revealExtra.Text = table.concat(extras, "   ")
+	revealFrame.Visible = true
+	revealScale.Scale = 0.3
+	TweenService:Create(revealScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(4.5, function()
+		if token == revealToken then
+			local t = TweenService:Create(revealScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0.01 })
+			t.Completed:Connect(function()
+				if token == revealToken then
+					revealFrame.Visible = false
+				end
+			end)
+			t:Play()
+		end
+	end)
+end
 
 ---------------------------------------------------------------------------
 -- Données du serveur
@@ -413,6 +686,11 @@ end
 function Hud.start(remotes: Folder)
 	request = remotes:WaitForChild("Request") :: RemoteFunction
 	getCodex = remotes:WaitForChild("GetCodex") :: RemoteFunction
+	fitSide()
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitSide)
+	end
 	RunService.RenderStepped:Connect(function(dt)
 		-- compteur qui « roule » vers la vraie valeur
 		local diff = targetCoins - displayedCoins
