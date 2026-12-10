@@ -119,6 +119,13 @@ function DataService.load(player: Player): (any, boolean, string?)
 		profile.Stats.FirstJoin = os.time()
 	end
 
+	-- Mode test : seulement dans Roblox Studio, jamais sur les vrais serveurs
+	if RunService:IsStudio() and GameConfig.StudioTestCoins > 0 then
+		profile.BrainCoins = math.max(profile.BrainCoins, GameConfig.StudioTestCoins)
+		canSave = false -- on ne mélange pas les BrainCoins de test avec une vraie sauvegarde
+		message = "Mode test Studio : BrainCoins offerts, rien n'est sauvegardé (GameConfig.StudioTestCoins = 0 pour l'enlever)."
+	end
+
 	sessions[player] = { profile = profile, canSave = canSave, saving = false, joinedAt = os.clock() }
 	return profile, isNew, message
 end

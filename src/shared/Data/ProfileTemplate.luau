@@ -18,7 +18,8 @@ export type SavedBrainrot = {
 	Level: number,
 	Rarity: string,
 	MutationLevel: number,
-	Instability: number,
+	Mutation: string?, -- « ERROR » / « NULL » / « 404 » après la Chambre de mutation (absent = pas muté)
+	Instability: number, -- 0..100, monte à chaque fusion
 	World: string,
 	Body: string,
 	Head: string,
@@ -33,7 +34,7 @@ export type SavedBrainrot = {
 export type CodexEntry = {
 	At: number, -- date de découverte (os.time)
 	Rarity: string, -- meilleure rareté obtenue pour cette fiche
-	Mutated: boolean?, -- fiche spéciale « mutée » obtenue (futur)
+	Mutated: boolean?, -- fiche spéciale « mutée » obtenue
 }
 
 export type Profile = {

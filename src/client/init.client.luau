@@ -13,6 +13,8 @@ WorldFx.start()
 remotes:WaitForChild("State").OnClientEvent:Connect(Hud.setState)
 remotes:WaitForChild("Coins").OnClientEvent:Connect(Hud.setCoins)
 remotes:WaitForChild("Notify").OnClientEvent:Connect(Hud.toast)
+remotes:WaitForChild("OpenMenu").OnClientEvent:Connect(Hud.openMenu)
+remotes:WaitForChild("Reveal").OnClientEvent:Connect(Hud.reveal)
 
 -- au cas où l'état serait parti avant que l'interface soit prête
 task.spawn(function()
