@@ -26,7 +26,7 @@ GameConfig.FirstBrainrotInstant = true -- le tout premier Brainrot d'un nouveau 
 
 -- Atelier : nombre de Brainrots qui travaillent en même temps
 GameConfig.BaseSlots = 8
-GameConfig.MaxSlots = 10 -- nombre d'emplacements modélisés dans la parcelle (Blender)
+GameConfig.MaxSlots = 12 -- nombre d'emplacements de l'atelier dans la parcelle (8 + Stockage 2 + gamepass 2)
 GameConfig.StorageSlots = 2 -- places en plus avec le Stockage (rang 5)
 
 -- Fusion / mutation
@@ -49,6 +49,14 @@ GameConfig.RebirthMinCells = 1
 -- Classements du hub (OrderedDataStore)
 GameConfig.LeaderboardSaveSeconds = 120 -- envoi des scores des joueurs présents
 GameConfig.LeaderboardRefreshSeconds = 60 -- lecture du top de tous les serveurs
+
+-- Gamepasses (Config/GamePasses : numéros Roblox, prix, textes de la boutique)
+GameConfig.PassDoubleRevenueMult = 2 -- x2 Revenus
+GameConfig.PassVipIncomeMult = 1.2 -- VIP : +20 % de revenus
+GameConfig.PassLuckyMult = 1.5 -- Lucky : chance de rareté x1,5
+GameConfig.PassExtraSlots = 2 -- +2 Places
+GameConfig.AutoFusionCheckSeconds = 2 -- Auto Fusion : regarde toutes les 2 s si l'atelier est plein
+GameConfig.PassRecheckSeconds = 300 -- revérifie chez Roblox les gamepasses des joueurs (essais gratuits qui finissent)
 
 -- Monde
 GameConfig.StartingWorld = "Internet"

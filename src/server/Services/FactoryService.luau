@@ -13,6 +13,7 @@
 --   9. Rebirth « New Reality » au portail du hub (Reality Core requis) : usine remise à zéro, Brain Cells gagnées
 --  10. tableau d'améliorations de la parcelle : Joueur (BrainCoins) et Brainrots (Brain Cells), définitives
 --  11. Brainropedia : chaque nouvelle combinaison = une fiche ; les paliers se réclament (Brain Cells + revenus définitifs)
+--  12. gamepasses (MonetizationService) : x2 Revenus, VIP, Lucky, +2 Places (Economy) et Auto Fusion (ici)
 --
 -- Toutes les règles de calcul sont dans Shared/Systems/Economy et Shared/Config.
 
@@ -73,6 +74,7 @@ type PlayerState = {
 	busy: boolean, -- une fusion / mutation est en cours (animation)
 	machinePrompts: { [string]: ProximityPrompt },
 	announcedRewards: { [string]: boolean }, -- paliers Brainropedia déjà annoncés (pour ne pas répéter le message)
+	autoFusionWarned: boolean?, -- Auto Fusion : message « pas assez de BrainCoins » déjà montré
 }
 
 local states: { [Player]: PlayerState } = {}
@@ -139,6 +141,8 @@ local function snapshot(state: PlayerState)
 		RebirthPreview = Rebirth.preview(p),
 		CanRebirth = (Rebirth.canRebirth(p)),
 		Interval = Economy.generatorInterval(p),
+		GamePasses = p.GamePasses,
+		AutoFusionOn = p.Settings.AutoFusion,
 	}
 end
 
@@ -1093,6 +1097,127 @@ function FactoryService.claimCodex(state: PlayerState, tierId: string): (boolean
 end
 
 ---------------------------------------------------------------------------
+-- Gamepasses (utilisé par MonetizationService)
+---------------------------------------------------------------------------
+local passHandler: ((Player, any) -> (boolean, string?))? = nil
+
+function FactoryService.getState(player: Player): PlayerState?
+	return states[player]
+end
+
+function FactoryService.notify(player: Player, text: string, kind: string?)
+	notify(player, text, kind)
+end
+
+function FactoryService.reveal(player: Player, info: { [string]: any })
+	Remotes.Reveal:FireClient(player, info)
+end
+
+-- Donne / retire une gamepass. Renvoie true si ça a changé quelque chose.
+function FactoryService.setPass(player: Player, key: string, owned: boolean): boolean
+	local state = states[player]
+	if not state then
+		return false
+	end
+	local passes = state.profile.GamePasses
+	if (passes[key] == true) == owned then
+		return false
+	end
+	passes[key] = if owned then true else nil
+	-- +2 Places : les générateurs bloqués « atelier plein » repartent tout de suite
+	for _, gen in state.gens do
+		genStatus(state, gen)
+	end
+	pushState(state)
+	return true
+end
+
+function FactoryService.setPassHandler(handler: (Player, any) -> (boolean, string?))
+	passHandler = handler
+end
+
+-- Auto Fusion : atelier plein + un Brainrot qui attend au générateur -> fusionne les 2 plus faibles.
+-- Jamais les Brainrots instables à 100 % (prêts à muter) ; on préfère deux Brainrots de même rareté.
+local function autoFusionPick(p): { string }?
+	local candidates = {}
+	for _, b in p.Brainrots do
+		if not Mutation.isReady(b) then
+			table.insert(candidates, b)
+		end
+	end
+	if #candidates < 2 then
+		return nil
+	end
+	table.sort(candidates, function(a, b)
+		return incomeOf(a) < incomeOf(b)
+	end)
+	local first = candidates[1]
+	local second = candidates[2]
+	for i = 2, #candidates do
+		if candidates[i].Rarity == first.Rarity then
+			second = candidates[i]
+			break
+		end
+	end
+	return { first.Id, second.Id }
+end
+
+local function autoFusionTick(state: PlayerState)
+	local p = state.profile
+	if not (p.GamePasses.AutoFusion and p.Settings.AutoFusion and p.Machines.Fuser) or state.busy then
+		return
+	end
+	if freeSlot(state) then
+		return
+	end
+	local someoneWaiting = false
+	for _, gen in state.gens do
+		if gen.waiting then
+			someoneWaiting = true
+		end
+	end
+	if not someoneWaiting then
+		return
+	end
+	local ids = autoFusionPick(p)
+	if not ids then
+		return
+	end
+	local inputs = {}
+	for _, b in p.Brainrots do
+		if b.Id == ids[1] or b.Id == ids[2] then
+			table.insert(inputs, b)
+		end
+	end
+	local cost = Fusion.cost(inputs)
+	if p.BrainCoins < cost then
+		if not state.autoFusionWarned then
+			state.autoFusionWarned = true
+			notify(state.player, `🧬 Auto Fusion : il faut {Format.short(cost)} BrainCoins pour faire de la place.`, "info")
+		end
+		return
+	end
+	state.autoFusionWarned = false
+	local names = `{inputs[1].Name} + {inputs[2].Name}`
+	local ok = FactoryService.fuse(state, ids)
+	if ok then
+		notify(state.player, `🧬 Auto Fusion : {names}`, "tip")
+	end
+end
+
+local function autoFusionLoop()
+	while true do
+		task.wait(GameConfig.AutoFusionCheckSeconds)
+		for _, state in states do
+			local ok, err = pcall(autoFusionTick, state)
+			if not ok then
+				warn(`[FactoryService] Auto Fusion : {err}`)
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
 -- Arrivée / départ
 ---------------------------------------------------------------------------
 local function makeLeaderstats(player: Player): Folder
@@ -1288,6 +1413,21 @@ local function onRequest(player: Player, action: any, arg: any)
 		ok, message = FactoryService.upgrade(state, arg)
 	elseif action == "ClaimCodex" and type(arg) == "string" then
 		ok, message = FactoryService.claimCodex(state, arg)
+	elseif action == "TestPass" then
+		if passHandler then
+			ok, message = passHandler(player, arg)
+		else
+			ok, message = false, "Boutique pas prête"
+		end
+	elseif action == "AutoFusion" and type(arg) == "boolean" then
+		if not state.profile.GamePasses.AutoFusion then
+			ok, message = false, "Il faut la gamepass Auto Fusion"
+		else
+			state.profile.Settings.AutoFusion = arg
+			notify(player, if arg then "🧬 Auto Fusion allumée" else "🧬 Auto Fusion arrêtée", "info")
+			pushState(state)
+			ok = true
+		end
 	elseif action == "Home" then
 		sendHome(state)
 		ok = true
@@ -1372,6 +1512,19 @@ local function setupWorldPrompts()
 			warn(`[FactoryService] {plot.Name} : tableau UpgradeBoard introuvable (réimporte InternetWorld_Structures.fbx)`)
 		end
 	end
+	-- boutique des gamepasses (hub)
+	local shop
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("Model") and d.Name == "ShopStand" then
+			shop = d
+			break
+		end
+	end
+	if shop then
+		menuPrompt(shop, "Voir la boutique", "Boutique", "Passes", 18)
+	else
+		warn("[FactoryService] boutique ShopStand introuvable dans le hub")
+	end
 end
 
 function FactoryService.start()
@@ -1386,6 +1539,7 @@ function FactoryService.start()
 	end
 	task.spawn(generatorLoop)
 	task.spawn(incomeLoop)
+	task.spawn(autoFusionLoop)
 end
 
 return FactoryService

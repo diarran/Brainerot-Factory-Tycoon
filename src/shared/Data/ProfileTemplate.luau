@@ -61,7 +61,10 @@ export type Profile = {
 		FirstJoin: number,
 		LastSave: number,
 	},
-	GamePasses: { [string]: boolean }, -- futur : x2 Revenus, Auto Fusion, Lucky, VIP, Extra Slot
+	GamePasses: { [string]: boolean }, -- gamepasses possédées (Config/GamePasses), revérifiées chez Roblox à chaque arrivée
+	Settings: {
+		AutoFusion: boolean, -- gamepass Auto Fusion allumée (le joueur peut l'arrêter dans la boutique)
+	},
 }
 
 local function template(): Profile
@@ -89,6 +92,7 @@ local function template(): Profile
 			LastSave = 0,
 		},
 		GamePasses = {},
+		Settings = { AutoFusion = true },
 	}
 end
 

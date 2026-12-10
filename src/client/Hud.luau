@@ -1,7 +1,7 @@
 -- Hud : l'interface du joueur (construite par code, pas d'images à importer).
 --   * en haut : BrainCoins + revenu par seconde
 --   * à côté : Brain Cells (monnaie définitive du Rebirth)
---   * à gauche : boutons Usine, Mes Brainrots, Fusion, Mutation, Brainropedia, Améliorations, Rebirth, Mon usine
+--   * à gauche : boutons Usine, Mes Brainrots, Fusion, Mutation, Brainropedia, Améliorations, Rebirth, Boutique, Mon usine
 --   * fenêtres : boutique des machines, liste des Brainrots (vente), Fusionneur, Chambre de mutation, Brainropedia,
 --                tableau d'améliorations (Joueur / Brainrots), portail New Reality (Rebirth)
 --   * grande annonce quand une nouvelle créature sort d'une machine
@@ -23,6 +23,8 @@ local Upgrades = require(Shared.Config.Upgrades)
 local Format = require(Shared.Util.Format)
 
 local CodexView = require(script.Parent:WaitForChild("CodexView"))
+local PassShop = require(script.Parent:WaitForChild("PassShop"))
+local GamePasses = require(Shared.Config.GamePasses)
 
 local player = Players.LocalPlayer
 
@@ -284,7 +286,7 @@ shop.refresh = function()
 	end
 	clearList(shop.list)
 	shop.subtitle.Text = "Débloque les machines dans l'ordre (ou marche sur les boutons au sol)."
-	local profileLike = { Machines = state.Machines, BrainCoins = targetCoins, GamePasses = {} }
+	local profileLike = { Machines = state.Machines, BrainCoins = targetCoins, GamePasses = state.GamePasses or {} }
 	local nextRank = Economy.highestRank(profileLike) + 1
 	for _, m in Machines.List do
 		local owned = state.Machines[m.id] == true
@@ -618,6 +620,15 @@ rebirth.refresh = function()
 	end).Parent = r
 end
 
+-- Boutique des gamepasses (contenu dans PassShop)
+local passes = makeWindow("Passes", "🛒 Boutique", COLORS.yellow)
+do
+	local limit = passes.frame:FindFirstChildOfClass("UISizeConstraint")
+	if limit then
+		limit.MaxSize = Vector2.new(680, 560)
+	end
+end
+
 local function toggle(name: string)
 	for n, w in windows do
 		if n ~= name then
@@ -636,7 +647,7 @@ local side = new("Frame", {
 	Name = "Menu",
 	AnchorPoint = Vector2.new(0, 0.5),
 	Position = UDim2.new(0, 10, 0.5, 0),
-	Size = UDim2.fromOffset(84, 8 * 78),
+	Size = UDim2.fromOffset(84, 9 * 78),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -683,7 +694,10 @@ end)
 sideButton(7, "🌀", "Rebirth", Color3.fromRGB(70, 160, 40), function()
 	toggle("Rebirth")
 end)
-sideButton(8, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
+sideButton(8, "🛒", "Boutique", Color3.fromRGB(230, 150, 20), function()
+	toggle("Passes")
+end)
+sideButton(9, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
 	act("Home")
 end)
 
@@ -692,7 +706,7 @@ local sideScale = new("UIScale", { Parent = side })
 local function fitSide()
 	local camera = workspace.CurrentCamera
 	local height = if camera then camera.ViewportSize.Y else 600
-	sideScale.Scale = math.clamp((height - 60) / (8 * 78), 0.5, 1)
+	sideScale.Scale = math.clamp((height - 60) / (9 * 78), 0.45, 1)
 end
 
 -- Ouvre une fenêtre (appelé quand on appuie sur E devant une machine, le portail ou le tableau d'améliorations)
@@ -781,7 +795,33 @@ local function revealCodexReward(info)
 	hideRevealLater(token, 4.5)
 end
 
+-- Annonce d'une gamepass activée (achat confirmé par Roblox, ou test dans Studio)
+local function revealPass(info)
+	local pass = GamePasses.get(info.key)
+	if not pass then
+		return
+	end
+	revealToken += 1
+	local token = revealToken
+	local accent = Color3.fromHex(pass.color)
+	revealStroke.Color = accent
+	revealTitle.TextColor3 = accent
+	revealTitle.Text = if info.test then "🧪 TEST STUDIO" else "🎉 MERCI !"
+	revealName.TextColor3 = COLORS.white
+	revealName.Text = `{pass.icon} {pass.name} activée`
+	revealInfo.Text = pass.short
+	revealExtra.Text = if info.test then "Gratuit et pas sauvegardé (gamepass pas encore créée)" else "Pour toujours, même après un Rebirth"
+	revealFrame.Visible = true
+	revealScale.Scale = 0.3
+	TweenService:Create(revealScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	hideRevealLater(token, 4.5)
+end
+
 function Hud.reveal(info)
+	if info.kind == "pass" then
+		revealPass(info)
+		return
+	end
 	if info.kind == "rebirthStart" or info.kind == "rebirth" then
 		revealRebirth(info)
 		return
@@ -835,6 +875,7 @@ function Hud.setState(s)
 	cellText.Text = `{CELL} {Format.short(s.BrainCells or 0)}`
 	codexBadge.Visible = (s.CodexClaimable or 0) > 0
 	CodexView.setState(s, codex)
+	PassShop.setState(s)
 	for _, w in windows do
 		if w.frame.Visible and w ~= codex then
 			w.refresh()
@@ -885,6 +926,15 @@ function Hud.start(remotes: Folder)
 		COLORS = COLORS,
 		act = act,
 		getCodex = getCodex,
+	})
+	PassShop.mount(passes, {
+		new = new,
+		label = label,
+		button = button,
+		corner = corner,
+		stroke = stroke,
+		COLORS = COLORS,
+		act = act,
 	})
 	fitSide()
 	local camera = workspace.CurrentCamera
