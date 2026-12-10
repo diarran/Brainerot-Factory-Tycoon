@@ -153,6 +153,34 @@ function DataService.load(player: Player): (any, boolean, string?)
 		message = "Mode test Studio : BrainCoins et fiches Brainropedia offerts, rien n'est sauvegardé (GameConfig.StudioTestCoins = 0 pour l'enlever)."
 	end
 
+	-- Mode tournage : usine neuve et atelier déjà garni, pour filmer la vidéo de la page du jeu (Studio uniquement)
+	if RunService:IsStudio() and GameConfig.StudioTrailer then
+		local codex = profile.Codex
+		profile = template()
+		profile.Codex = codex
+		profile.Stats.FirstJoin = os.time()
+		profile.BrainCoins = math.max(GameConfig.StudioTestCoins, 10000000)
+		local rng = Random.new()
+		-- l'atelier du début : des raretés variées pour que l'image soit colorée
+		local seeds = {
+			{ rarity = "Legendary", level = 2, instability = 50 }, -- sera fusionné puis muté pendant le film
+			{ rarity = "Epic", level = 1, instability = 0 },
+			{ rarity = "Rare", level = 1, instability = 0 },
+			{ rarity = "Impossible", level = 1, instability = 0 },
+			{ rarity = "Uncommon", level = 1, instability = 0 },
+			{ rarity = "Epic", level = 1, instability = 0 },
+		}
+		for _, seed in seeds do
+			local b = Generator.generate({ rng = rng, forceRarity = seed.rarity, level = seed.level })
+			b.Instability = seed.instability
+			table.insert(profile.Brainrots, b)
+		end
+		testMode = true
+		canSave = false
+		isNew = false
+		message = nil
+	end
+
 	sessions[player] = { profile = profile, canSave = canSave, saving = false, joinedAt = os.clock(), testMode = testMode }
 	return profile, isNew, message
 end

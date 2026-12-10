@@ -13,6 +13,11 @@ GameConfig.StudioTestCoins = 10000000 -- 10 millions : assez pour tout acheter, 
 -- Mode test : fiches Brainropedia offertes au départ (dont quelques mutées) pour voir tout de suite les cartes 3D,
 -- les silhouettes et les récompenses de palier. Mettre 0 pour partir d'une Brainropedia vide. Studio uniquement.
 GameConfig.StudioTestCodexFiches = 120
+-- Mode tournage (vidéo de la page du jeu) : dans Roblox Studio uniquement. Usine neuve, quelques beaux Brainrots
+-- déjà dans l'atelier (dont un instable à 50 %), et la touche P lance la caméra automatique qui filme une vraie
+-- partie : achats, production, fusion, mutation, Reality Core, portail New Reality. Interface masquée pendant le film.
+-- Le fichier BrainrotFactory_Tournage.rbxlx l'active déjà. Sans effet sur les vrais serveurs.
+GameConfig.StudioTrailer = false
 
 -- Économie
 GameConfig.StartingBrainCoins = 0
