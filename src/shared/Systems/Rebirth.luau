@@ -42,7 +42,7 @@ function Rebirth.apply(profile, template): number
 	profile.Brainrots = fresh.Brainrots
 	profile.Stats.RealityCoins = 0
 	profile.Stats.BrainCellsEarned = (profile.Stats.BrainCellsEarned or 0) + gained
-	-- Codex, Upgrades, Stats (sauf RealityCoins), GamePasses : gardés
+	-- Codex, Upgrades, Stats (sauf RealityCoins), GamePasses, Settings : gardés
 	return gained
 end
 

@@ -26,9 +26,11 @@ Tout se passe dans le Monde 1 « Internet Dimension » (décor, machines et Brai
   (Brain Cells + bonus de revenus définitif, `Config/CodexRewards`) ;
 - **classements** sur les 3 panneaux du hub : RICHESSE (BrainCoins gagnés depuis le début), REBIRTHS, CODEX (%),
   top 5 de tous les serveurs (OrderedDataStore) ;
-- **sauvegarde DataStore** de tout le reste.
+- **sauvegarde DataStore** de tout le reste ;
+- **🛒 Boutique des gamepasses** (bouton à gauche ou stand BOUTIQUE du hub) : x2 Revenus, Auto Fusion, Lucky, VIP,
+  +2 Places. Numéros Roblox et prix dans `Config/GamePasses` (id = 0 : gratuit à tester dans Studio).
 
-Pas encore fait (hors MVP) : gamepasses (la structure est prête dans `Economy`), autres mondes.
+Pas encore fait (hors MVP) : autres mondes.
 
 ## Tester dans Roblox Studio (sans rien installer d'autre)
 
@@ -56,13 +58,14 @@ rojo build -o BrainrotFactory.rbxlx
 | `src/shared/Config/GameConfig.luau` | Réglages d'équilibrage (vitesse du générateur, places, prix de revente...) |
 | `src/shared/Config/Machines.luau` | Les 10 rangs de l'usine : prix, bouton d'achat, modèles Blender à faire apparaître |
 | `src/shared/Config/CodexRewards.luau` | Les paliers de la Brainropedia et leurs récompenses |
+| `src/shared/Config/GamePasses.luau` | Les 5 gamepasses : numéro Roblox (à coller après création sur le Creator Hub), prix conseillé, textes |
 | `src/shared/Systems/` | Règles : `Economy` (revenus, achats), `Codex` (fiches, paliers), `Fusion`, `Mutation`, `Rebirth` |
 | `src/shared/Data/ProfileTemplate.luau` | Forme de la sauvegarde d'un joueur |
 | `src/shared/Data/BrainrotCatalog.json` | Source unique : pièces, poids, multiplicateurs, formes 3D |
 | `src/shared/Brainrot/` | Catalogue, génération (tirage, nom, revenu), construction du modèle 3D |
 | `src/shared/World/` | Assemblage du Monde 1 à partir des imports Blender + plan de placement |
-| `src/server/Services/` | `WorldService`, `DataService` (DataStore), `PlotService` (parcelles), `FactoryService` (boucle de jeu), `LeaderboardService` (classements du hub), `Remotes` |
-| `src/client/` | Interface (`Hud`, `CodexView` = fenêtre Brainropedia) et effets (`WorldFx` : barres des générateurs, Brainrots qui se dandinent, « +X ») |
+| `src/server/Services/` | `WorldService`, `DataService` (DataStore), `PlotService` (parcelles), `FactoryService` (boucle de jeu), `LeaderboardService` (classements du hub), `MonetizationService` (gamepasses), `Remotes` |
+| `src/client/` | Interface (`Hud`, `CodexView` = fenêtre Brainropedia, `PassShop` = boutique des gamepasses) et effets (`WorldFx` : barres des générateurs, Brainrots qui se dandinent, « +X ») |
 | `preview/index.html` | Aperçu web (three.js) qui lit le même catalogue |
 | `tools/build_place.py` | Construit le `.rbxlx` sans Rojo |
 | `blender/` | Modélisation Blender par script : Brainrots, effets de mutation (`mutation_parts.py`), Monde 1 (`blender/world`), rendus, exports FBX |

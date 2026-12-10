@@ -10,7 +10,7 @@ local Codex = require(Shared.Systems.Codex)
 local Economy = {}
 
 -- Multiplicateur global de revenu : amélioration « Revenus » (Brain Cells), paliers de la Brainropedia,
--- Réacteur, Reality Core, gamepass x2.
+-- Réacteur, Reality Core, gamepasses x2 Revenus et VIP.
 -- Les Brain Cells ne donnent plus de bonus toutes seules : on les dépense au tableau d'améliorations.
 function Economy.incomeMultiplier(profile): number
 	local mult = Upgrades.incomeMultiplier(profile) * Codex.incomeMultiplier(profile)
@@ -21,8 +21,12 @@ function Economy.incomeMultiplier(profile): number
 	if owned.RealityCore then
 		mult *= GameConfig.RealityCoreIncomeMult
 	end
-	if profile.GamePasses and profile.GamePasses.DoubleRevenue then
-		mult *= 2
+	local passes = profile.GamePasses or {}
+	if passes.DoubleRevenue then
+		mult *= GameConfig.PassDoubleRevenueMult
+	end
+	if passes.VIP then
+		mult *= GameConfig.PassVipIncomeMult
 	end
 	return mult
 end
@@ -39,7 +43,7 @@ end
 function Economy.slotCount(profile): number
 	local slots = GameConfig.BaseSlots
 	if profile.GamePasses and profile.GamePasses.ExtraSlot then
-		slots += 2
+		slots += GameConfig.PassExtraSlots
 	end
 	if profile.Machines and profile.Machines.Storage then
 		slots += GameConfig.StorageSlots
@@ -67,7 +71,7 @@ function Economy.luck(profile): number
 		luck *= GameConfig.LaboratoryLuckMult
 	end
 	if profile.GamePasses and profile.GamePasses.Lucky then
-		luck *= 1.5
+		luck *= GameConfig.PassLuckyMult
 	end
 	return luck
 end

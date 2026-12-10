@@ -274,8 +274,9 @@ def player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hal
     for i, x in enumerate((-24.5, -14.5, 2.5, 10.5)):
         P(br[i % len(br)], x, y1, rz=90, s=0.75, z=0.4 + 2.2)
     # atelier : emplacements où travaillent les Brainrots du joueur (ordre = ordre de remplissage dans le jeu)
-    # rangée 1 (6) + 2 au fond = 8 de base ; les 2 derniers pour le Stockage / l'Extra Slot.
-    YARD = [(-24, -34), (-16, -34), (-8, -34), (8, -34), (16, -34), (24, -34), (-22, -40), (22, -40), (-32, -40), (32, -40)]
+    # rangée 1 (6) + 2 au fond = 8 de base ; puis 2 pour le Stockage, et 2 pour la gamepass +2 Places.
+    YARD = [(-24, -34), (-16, -34), (-8, -34), (8, -34), (16, -34), (24, -34), (-22, -40), (22, -40), (-32, -40), (32, -40),
+            (-32, -34), (32, -34)]
     for i, (x, y) in enumerate(YARD):
         P(br[(i + 2) % len(br)], x, y, rz=180, s=1.0)
     R = rng(17)
@@ -433,21 +434,68 @@ def codex_book():
 
 
 def shop_stand():
+    """Boutique des gamepasses (hub) : comptoir rayé + mur de 5 vitrines, une par gamepass
+    (x2 Revenus, Auto Fusion, Lucky, VIP, +2 Places). E devant le comptoir ouvre la boutique dans le jeu."""
     c = new_asset("Struct", "ShopStand")
-    box("Counter", M("white"), (0, 0, 1.8), (12, 4, 3.6), bevel=0.4, coll=c)
-    box("CounterTop", M("pink"), (0, -0.3, 3.75), (12.6, 4.8, 0.4), bevel=0.15, coll=c)
+    W = 17.0
+    box("Counter", M("white"), (0, -1.2, 1.8), (W, 3.6, 3.6), bevel=0.4, coll=c)
+    box("CounterTop", M("pink"), (0, -1.4, 3.75), (W + 0.6, 4.4, 0.4), bevel=0.15, coll=c)
+    for i in range(6):  # bandes colorées sur l'avant du comptoir
+        box(f"CounterBand{i}", M(["yellow", "pink", "lime", "cyan", "violet", "yellow"][i]), (-7 + i * 2.8, -3.05, 1.8), (1.2, 0.1, 2.6), bevel=0.05, coll=c)
+    # mur du fond avec les vitrines
+    box("BackWall", M("purple_dk"), (0, 1.6, 5.5), (W, 1.0, 11.0), bevel=0.3, coll=c)
+    box("BackTrim", M("purple"), (0, 1.0, 10.9), (W + 0.4, 0.6, 0.5), bevel=0.15, coll=c)
     for side in (-1, 1):
-        box(f"Pole{side}", M("ink"), (side * 5.6, 1.4, 5.5), (0.5, 0.5, 7.0), bevel=0.1, coll=c)
-    for i in range(8):  # auvent rayé
-        box(f"Awning{i}", M("pink" if i % 2 else "white"), (-5.25 + i * 1.5, -0.6, 9.2), (1.5, 6.2, 0.4), rot=(math.radians(-14), 0, 0), bevel=0.08, coll=c)
-    for i in range(8):
-        sphere(f"AwningScallop{i}", M("pink" if i % 2 else "white"), (-5.25 + i * 1.5, -3.55, 8.35), (0.75, 0.3, 0.55), coll=c)
-    prism("Sign", M("yellow"), rounded_rect_pts(8, 2.2, 0.8), 0.6, loc=(0, 1.0, 11.5), bevel=0.15, coll=c)
-    text3d("SignText", "SHOP", M("purple"), loc=(0, 0.6, 11.45), size=1.7, extrude=0.12, bevel=0.03, coll=c)
-    for i, (col, x) in enumerate((("lime", -3.6), ("cyan", 0), ("pink", 3.6))):
-        prism(f"Pass{i}", M(col, coat=1.0), rounded_rect_pts(2.4, 2.4, 0.6), 0.4, loc=(x, -1.0, 5.4), rot=(math.radians(-15), 0, 0), bevel=0.1, coll=c)
-        text3d(f"PassTxt{i}", ["x2", "AUTO", "VIP"][i], M("white"), loc=(x, -1.3, 5.45), size=0.7 if i == 1 else 0.95, extrude=0.05, bevel=0.01,
-               rot=(math.radians(75), 0, 0), coll=c)
+        box(f"Pole{side}", M("ink"), (side * (W / 2 - 0.3), -3.1, 6.0), (0.5, 0.5, 8.0), bevel=0.1, coll=c)
+    n = int(W / 1.55)
+    for i in range(n):  # auvent rayé
+        x = -W / 2 + 0.78 + i * 1.55
+        box(f"Awning{i}", M("pink" if i % 2 else "white"), (x, -1.3, 10.2), (1.55, 6.0, 0.4), rot=(math.radians(-14), 0, 0), bevel=0.08, coll=c)
+        sphere(f"AwningScallop{i}", M("pink" if i % 2 else "white"), (x, -4.2, 9.45), (0.77, 0.3, 0.55), coll=c)
+    prism("Sign", M("yellow"), rounded_rect_pts(11, 2.4, 0.9), 0.6, loc=(0, 1.0, 12.6), bevel=0.15, coll=c)
+    text3d("SignText", "BOUTIQUE", M("purple"), loc=(0, 0.6, 12.55), size=1.6, extrude=0.12, bevel=0.03, coll=c)
+    sphere("GLOW_SignStar", NEON("pink", 5), (5.5, 0.6, 13.6), (0.35, 0.3, 0.35), coll=c)
+    # 5 vitrines
+    tiles = [("x2", "yellow"), ("AUTO", "pink"), ("LUCKY", "green"), ("VIP", "cyan"), ("+2", "violet")]
+    for i, (txt, col) in enumerate(tiles):
+        x = -6.6 + i * 3.3
+        z = 6.3
+        prism(f"Tile{i}", M(col, coat=1.0), rounded_rect_pts(2.9, 3.6, 0.6), 0.4, loc=(x, 1.0, z), bevel=0.1, coll=c)
+        prism(f"TileBack{i}", M("ink"), rounded_rect_pts(3.2, 3.9, 0.7), 0.2, loc=(x, 1.15, z), coll=c)
+        prism(f"TileFace{i}", M("navy"), rounded_rect_pts(2.5, 2.2, 0.5), 0.1, loc=(x, 0.78, z + 0.45), coll=c)
+        text3d(f"TileTxt{i}", txt, M("white"), loc=(x, 0.7, z - 1.15), size=0.8 if len(txt) <= 2 else 0.55, extrude=0.05, bevel=0.01, coll=c)
+        ix, iy, iz = x, 0.6, z + 0.45
+        if i == 0:  # pièce BrainCoin dorée
+            cylinder("IconCoin", M("yellow", metal=0.6, rough=0.2), (ix, iy, iz), r=0.75, depth=0.18, rot=(math.radians(90), 0, 0), bevel=0.05, coll=c)
+            torus("IconCoinRim", M("orange", metal=0.5, rough=0.25), (ix, iy - 0.1, iz), R=0.6, r=0.06, rot=(math.radians(90), 0, 0), coll=c)
+        elif i == 1:  # hélice ADN
+            for k in range(6):
+                t = k / 5.0
+                zz = iz - 0.75 + 1.5 * t
+                dx = 0.45 * math.cos(t * math.pi * 2)
+                sphere(f"IconDnaA{k}", M("pink_lt"), (ix + dx, iy, zz), (0.16, 0.16, 0.16), coll=c)
+                sphere(f"IconDnaB{k}", M("white"), (ix - dx, iy, zz), (0.16, 0.16, 0.16), coll=c)
+                box(f"IconDnaBar{k}", M("pink"), (ix, iy + 0.05, zz), (abs(2 * dx) + 0.05, 0.06, 0.07), bevel=0.0, coll=c)
+        elif i == 2:  # trèfle à 4 feuilles
+            for k in range(4):
+                a = math.pi / 4 + k * math.pi / 2
+                sphere(f"IconClover{k}", M("lime"), (ix + 0.32 * math.cos(a), iy, iz + 0.15 + 0.32 * math.sin(a)), (0.34, 0.1, 0.34), coll=c)
+            box("IconCloverStem", M("green"), (ix + 0.12, iy, iz - 0.45), (0.1, 0.08, 0.6), rot=(0, math.radians(-20), 0), bevel=0.03, coll=c)
+        elif i == 3:  # étoile VIP + couronne
+            prism("IconStar", M("yellow", coat=1.0, emit=0.6), star_pts(0.8, 0.36), 0.18, loc=(ix, iy, iz), bevel=0.04, coll=c)
+        else:  # caisse « 2 places »
+            box("IconCrate", M("orange"), (ix, iy, iz - 0.05), (1.2, 0.3, 1.0), bevel=0.08, coll=c)
+            for k in (-1, 1):
+                box(f"IconCrateBand{k}", M("ink"), (ix + k * 0.35, iy - 0.17, iz - 0.05), (0.12, 0.05, 1.0), bevel=0.0, coll=c)
+            text3d("IconCratePlus", "+", M("white"), loc=(ix, iy - 0.25, iz + 0.75), size=0.6, extrude=0.04, bevel=0.01, coll=c)
+        sphere(f"GLOW_TileLight{i}", NEON(col, 5), (x, 0.6, z + 2.25), (0.25, 0.2, 0.25), coll=c)
+    # petits Brainrots-cadeaux sur le comptoir (boîtes à rubans)
+    for i, (x, col) in enumerate(((-7.6, "cyan"), (7.6, "lime"))):
+        box(f"GiftBox{i}", M(col), (x, -1.6, 4.55), (1.2, 1.2, 1.2), bevel=0.12, coll=c)
+        box(f"GiftRibbonA{i}", M("pink"), (x, -1.6, 4.55), (1.25, 0.25, 1.25), bevel=0.04, coll=c)
+        box(f"GiftRibbonB{i}", M("pink"), (x, -1.6, 4.55), (0.25, 1.25, 1.25), bevel=0.04, coll=c)
+        sphere(f"GiftBow{i}", M("pink_lt"), (x, -1.6, 5.3), (0.35, 0.35, 0.25), coll=c)
+    box("GLOW_CounterLine", NEON("lime", 4), (0, -3.15, 3.4), (W - 0.6, 0.12, 0.12), bevel=0.0, coll=c)
     return c
 
 

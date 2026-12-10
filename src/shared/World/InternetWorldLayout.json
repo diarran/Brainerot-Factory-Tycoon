@@ -1937,6 +1937,24 @@
      ],
      "yaw": 180.0,
      "scale": 1.0
+    },
+    {
+     "pos": [
+      -32.0,
+      0.4,
+      34.0
+     ],
+     "yaw": 180.0,
+     "scale": 1.0
+    },
+    {
+     "pos": [
+      32.0,
+      0.4,
+      34.0
+     ],
+     "yaw": 180.0,
+     "scale": 1.0
     }
    ]
   },
@@ -2057,16 +2075,16 @@
    "children": [],
    "bboxCenter": [
     0.0,
-    6.3,
-    0.707
+    6.975,
+    1.2
    ],
    "bboxSize": [
-    12.6,
-    12.6,
-    6.287
+    17.6,
+    13.95,
+    6.6
    ],
-   "triangles": 6739,
-   "parts": 7
+   "triangles": 13699,
+   "parts": 22
   },
   "Struct_GiantMonitor": {
    "category": "Structures",
