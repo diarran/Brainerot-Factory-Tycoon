@@ -9,6 +9,9 @@
 --   5. atelier plein ? on vend un Brainrot (E dessus, ou depuis « Mes Brainrots »)
 --   6. Fusionneur (rang 4) : 2 ou 3 Brainrots deviennent une nouvelle créature (+ Instabilité)
 --   7. Chambre de mutation (rang 6) : un Brainrot instable à 100 % mute (ERROR / NULL / 404, revenu x2)
+--   8. rangs 7 à 10 : Réacteur (revenus), Laboratoire (chance), Générateur quantique (vitesse), Reality Core
+--   9. Rebirth « New Reality » au portail du hub (Reality Core requis) : usine remise à zéro, Brain Cells gagnées
+--  10. tableau d'améliorations de la parcelle : Joueur (BrainCoins) et Brainrots (Brain Cells), définitives
 --
 -- Toutes les règles de calcul sont dans Shared/Systems/Economy et Shared/Config.
 
@@ -27,6 +30,9 @@ local Economy = require(Shared.Systems.Economy)
 local Codex = require(Shared.Systems.Codex)
 local Fusion = require(Shared.Systems.Fusion)
 local Mutation = require(Shared.Systems.Mutation)
+local Rebirth = require(Shared.Systems.Rebirth)
+local Upgrades = require(Shared.Config.Upgrades)
+local template = require(Shared.Data.ProfileTemplate)
 local Format = require(Shared.Util.Format)
 
 local Services = script.Parent
@@ -68,7 +74,10 @@ type PlayerState = {
 }
 
 local states: { [Player]: PlayerState } = {}
+local portalModel: Model? = nil -- portail « New Reality » du hub (modèle Blender Struct_RebirthPortal)
 local setupMachinePrompts: (PlayerState) -> () -- défini plus bas (Fusionneur, Chambre de mutation)
+local buildFactory: (PlayerState) -> () -- défini plus bas (arrivée du joueur et Rebirth)
+local sendHome: (PlayerState) -> () -- défini plus bas (téléporte le joueur à l'entrée de sa parcelle)
 
 ---------------------------------------------------------------------------
 -- Outils
@@ -119,6 +128,11 @@ local function snapshot(state: PlayerState)
 		Fusions = p.Stats.Fusions,
 		Mutations = p.Stats.Mutations,
 		Busy = state.busy,
+		Upgrades = p.Upgrades,
+		RealityCoins = p.Stats.RealityCoins,
+		RebirthPreview = Rebirth.preview(p),
+		CanRebirth = (Rebirth.canRebirth(p)),
+		Interval = Economy.generatorInterval(p),
 	}
 end
 
@@ -127,6 +141,18 @@ local function pushState(state: PlayerState)
 	local ls = state.leaderstats
 	;(ls:FindFirstChild("BrainCoins") :: NumberValue).Value = math.floor(state.profile.BrainCoins)
 	;(ls:FindFirstChild("Codex") :: IntValue).Value = Codex.count(state.profile)
+	;(ls:FindFirstChild("Rebirths") :: IntValue).Value = state.profile.Rebirths
+end
+
+-- Vitesse de course et saut du personnage (améliorations « Joueur »)
+local function applyCharacterStats(state: PlayerState)
+	local character = state.player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.WalkSpeed = Upgrades.walkSpeed(state.profile)
+		humanoid.UseJumpPower = false
+		humanoid.JumpHeight = Upgrades.jumpHeight(state.profile)
+	end
 end
 
 -- Animation d'apparition « pop » d'un modèle
@@ -796,6 +822,14 @@ function FactoryService.buy(state: PlayerState, machineId: string): (boolean, st
 		notify(state.player, "Un Brainrot instable à 100 % ? Amène-le dans la Chambre de mutation (E) !", "tip")
 	elseif m.id == "Storage" then
 		notify(state.player, `Stockage : ton atelier a maintenant {Economy.slotCount(p)} places !`, "tip")
+	elseif m.id == "Reactor" then
+		notify(state.player, `Réacteur allumé : toute ton usine rapporte x{GameConfig.ReactorIncomeMult} !`, "tip")
+	elseif m.id == "Laboratory" then
+		notify(state.player, "Laboratoire : tes Brainrots rares arrivent plus souvent !", "tip")
+	elseif m.id == "QuantumGenerator" then
+		notify(state.player, "Générateur quantique : tes générateurs vont 2 fois plus vite !", "tip")
+	elseif m.id == "RealityCore" then
+		notify(state.player, "REALITY CORE ! Revenus x2... et le portail New Reality du hub est ouvert pour toi !", "rare")
 	end
 	-- le Convoyeur change la vitesse et l'emplacement d'attente : on met les générateurs à jour
 	for _, gen in state.gens do
@@ -817,6 +851,7 @@ function FactoryService.sell(state: PlayerState, brainrotId: string): (boolean, 
 			local price = Economy.sellPrice(b.BrainCoinPerSecond)
 			table.remove(p.Brainrots, i)
 			p.BrainCoins += price
+			p.Stats.RealityCoins += price
 			p.Stats.Sold += 1
 			local slot = state.slotOf[b.Id]
 			if slot then
@@ -853,6 +888,167 @@ function FactoryService.collect(state: PlayerState, genId: string): (boolean, st
 end
 
 ---------------------------------------------------------------------------
+-- Construire / vider l'usine d'un joueur (arrivée et Rebirth)
+---------------------------------------------------------------------------
+-- Montre les machines achetées, branche les générateurs et pose les Brainrots de l'atelier
+buildFactory = function(state: PlayerState)
+	local profile = state.profile
+	for _, m in Machines.List do
+		if profile.Machines[m.id] then
+			PlotService.setMachineVisible(state.plot, m.id, true)
+		end
+	end
+	for _, id in Machines.GeneratorIds do
+		if profile.Machines[id] then
+			setupGenerator(state, id)
+		end
+	end
+	refreshPads(state)
+	setupMachinePrompts(state)
+	for i, b in profile.Brainrots do
+		if i <= #state.plot.slots then
+			placeInSlot(state, b, i)
+		end
+	end
+end
+
+-- Range toutes les machines et retire tous les Brainrots de la parcelle (avant un Rebirth)
+local function clearFactory(state: PlayerState)
+	for _, gen in state.gens do
+		teardownGenerator(gen)
+	end
+	table.clear(state.gens)
+	for _, prompt in state.machinePrompts do
+		prompt:Destroy()
+	end
+	table.clear(state.machinePrompts)
+	for _, model in state.models do
+		model:Destroy()
+	end
+	table.clear(state.models)
+	table.clear(state.slotOf)
+	table.clear(state.slotUsed)
+	for _, m in Machines.List do
+		PlotService.setMachineVisible(state.plot, m.id, false)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Rebirth « New Reality » (portail du hub)
+---------------------------------------------------------------------------
+-- Où se placer devant le portail (le portail regarde le centre du hub)
+local function portalStand(): CFrame?
+	if not portalModel then
+		return nil
+	end
+	local pivot = portalModel.WorldPivot.Position
+	local toCenter = Vector3.new(-pivot.X, 0, -pivot.Z)
+	local dir = if toCenter.Magnitude > 1 then toCenter.Unit else Vector3.new(0, 0, 1)
+	local pos = pivot + dir * 14 + Vector3.new(0, 4, 0)
+	return CFrame.lookAt(pos, Vector3.new(pivot.X, pos.Y, pivot.Z))
+end
+
+local function portalBurst(seconds: number)
+	local anchor = portalModel and PlotService.mainPart(portalModel)
+	if not anchor then
+		return
+	end
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromHex("#7dff4a")
+	light.Range = 40
+	light.Brightness = 0
+	light.Parent = anchor
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(Color3.fromHex("#7dff4a"), Color3.fromHex("#ff3fb4"))
+	emitter.LightEmission = 1
+	emitter.Rate = 120
+	emitter.Lifetime = NumberRange.new(0.6, 1.4)
+	emitter.Speed = NumberRange.new(8, 20)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Size = NumberSequence.new(1, 0)
+	emitter.Parent = anchor
+	TweenService:Create(light, TweenInfo.new(seconds / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { Brightness = 10 }):Play()
+	task.delay(seconds, function()
+		emitter.Enabled = false
+		task.wait(1.5)
+		light:Destroy()
+		emitter:Destroy()
+	end)
+end
+
+function FactoryService.rebirth(state: PlayerState): (boolean, string?)
+	local p = state.profile
+	local ok, why = Rebirth.canRebirth(p)
+	if not ok then
+		return false, why
+	end
+	if state.busy then
+		return false, "Une machine est en marche, patiente !"
+	end
+	state.busy = true
+	pushState(state)
+
+	-- 1. le joueur est aspiré devant le portail, qui s'illumine
+	local character = state.player.Character
+	local stand = portalStand()
+	if character and stand then
+		character:PivotTo(stand)
+	end
+	portalBurst(GameConfig.RebirthSeconds)
+	Remotes.Reveal:FireClient(state.player, { kind = "rebirthStart", cells = Rebirth.preview(p) })
+
+	-- 2. après l'animation : nouvelle réalité
+	task.delay(GameConfig.RebirthSeconds, function()
+		if states[state.player] ~= state then
+			return -- parti pendant l'animation : rien n'a changé, il pourra recommencer
+		end
+		clearFactory(state)
+		local gained = Rebirth.apply(p, template)
+		if DataService.isTestMode(state.player) then
+			p.BrainCoins = math.max(p.BrainCoins, GameConfig.StudioTestCoins)
+		end
+		state.busy = false
+		buildFactory(state)
+		sendHome(state)
+		reveal(state, "rebirth", { Name = "New Reality", Rarity = "Impossible", Level = 1, BrainCoinPerSecond = 0 }, {
+			cells = gained,
+			totalCells = p.BrainCells,
+			rebirths = p.Rebirths,
+		})
+		notify(state.player, `Nouvelle réalité n°{p.Rebirths} : +{gained} Brain Cells ! Dépense-les au tableau d'améliorations.`, "rare")
+		pushState(state)
+		task.spawn(DataService.save, state.player) -- on enregistre tout de suite un moment aussi important
+	end)
+	return true, nil
+end
+
+---------------------------------------------------------------------------
+-- Tableau d'améliorations
+---------------------------------------------------------------------------
+function FactoryService.upgrade(state: PlayerState, upgradeId: string): (boolean, string?)
+	local p = state.profile
+	local ok, why = Upgrades.canBuy(p, upgradeId)
+	if not ok then
+		return false, why
+	end
+	local u = assert(Upgrades.get(upgradeId))
+	local cost = assert(Upgrades.nextCost(p, upgradeId))
+	if u.currency == "BrainCells" then
+		p.BrainCells -= cost
+	else
+		p.BrainCoins -= cost
+	end
+	p.Upgrades[u.id] = Upgrades.level(p, u.id) + 1
+	applyCharacterStats(state)
+	for _, gen in state.gens do
+		genStatus(state, gen) -- la vitesse de production a peut-être changé
+	end
+	notify(state.player, `{u.icon} {u.name} niveau {p.Upgrades[u.id]} : {Upgrades.effectText(u, p.Upgrades[u.id])} !`, "success")
+	pushState(state)
+	return true, nil
+end
+
+---------------------------------------------------------------------------
 -- Arrivée / départ
 ---------------------------------------------------------------------------
 local function makeLeaderstats(player: Player): Folder
@@ -864,11 +1060,14 @@ local function makeLeaderstats(player: Player): Folder
 	local codex = Instance.new("IntValue")
 	codex.Name = "Codex"
 	codex.Parent = ls
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+	rebirths.Parent = ls
 	ls.Parent = player
 	return ls
 end
 
-local function sendHome(state: PlayerState)
+sendHome = function(state: PlayerState)
 	local character = state.player.Character
 	if character and character.Parent then
 		character:PivotTo(PlotService.entryCFrame(state.plot))
@@ -912,33 +1111,17 @@ local function onPlayerAdded(player: Player)
 		b.BrainCoinPerSecond = Generator.computeIncome(b)
 	end
 
-	-- machines achetées
-	for _, m in Machines.List do
-		if profile.Machines[m.id] then
-			PlotService.setMachineVisible(plot, m.id, true)
-		end
-	end
-	for _, id in Machines.GeneratorIds do
-		if profile.Machines[id] then
-			setupGenerator(state, id)
-		end
-	end
 	setupPads(state)
-	setupMachinePrompts(state)
-
-	-- Brainrots de l'atelier
-	for i, b in profile.Brainrots do
-		if i <= #plot.slots then
-			placeInSlot(state, b, i)
-		end
-	end
+	buildFactory(state)
 
 	table.insert(state.connections, player.CharacterAdded:Connect(function()
 		task.wait(0.1)
 		sendHome(state)
+		applyCharacterStats(state)
 	end))
 	if player.Character then
 		sendHome(state)
+		applyCharacterStats(state)
 	end
 
 	pushState(state)
@@ -1017,6 +1200,7 @@ local function incomeLoop()
 			if income > 0 then
 				p.BrainCoins += income
 				p.Stats.TotalBrainCoins += income
+				p.Stats.RealityCoins += income
 			end
 			Remotes.Coins:FireClient(state.player, p.BrainCoins, income)
 			;(state.leaderstats:FindFirstChild("BrainCoins") :: NumberValue).Value = math.floor(p.BrainCoins)
@@ -1048,6 +1232,10 @@ local function onRequest(player: Player, action: any, arg: any)
 		ok, message = FactoryService.fuse(state, arg)
 	elseif action == "Mutate" and type(arg) == "string" then
 		ok, message = FactoryService.mutate(state, arg)
+	elseif action == "Rebirth" then
+		ok, message = FactoryService.rebirth(state)
+	elseif action == "Upgrade" and type(arg) == "string" then
+		ok, message = FactoryService.upgrade(state, arg)
 	elseif action == "Home" then
 		sendHome(state)
 		ok = true
@@ -1069,8 +1257,54 @@ local function onGetCodex(player: Player)
 	return list
 end
 
+-- Un bouton E sur un modèle Blender : ouvre une fenêtre de l'interface pour celui qui appuie
+local function menuPrompt(model: Model, action: string, object: string, menu: string, distance: number)
+	local anchor = PlotService.mainPart(model)
+	if not anchor then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "MenuPrompt"
+	prompt.ActionText = action
+	prompt.ObjectText = object
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = distance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = anchor
+	prompt.Triggered:Connect(function(who)
+		if states[who] then
+			Remotes.OpenMenu:FireClient(who, menu)
+		end
+	end)
+end
+
+local function setupWorldPrompts()
+	-- portail New Reality (hub)
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("Model") and d.Name == "RebirthPortal" then
+			portalModel = d
+			break
+		end
+	end
+	if portalModel then
+		menuPrompt(portalModel, "Nouvelle réalité", "Portail New Reality", "Rebirth", 22)
+	else
+		warn("[FactoryService] portail RebirthPortal introuvable dans le hub")
+	end
+	-- tableau d'améliorations (un par parcelle : chacun ouvre SES améliorations)
+	for _, plot in WorldService.plots do
+		local board = plot:FindFirstChild("UpgradeBoard")
+		if board and board:IsA("Model") then
+			menuPrompt(board, "Améliorer", "Tableau d'améliorations", "Upgrades", 16)
+		else
+			warn(`[FactoryService] {plot.Name} : tableau UpgradeBoard introuvable (réimporte InternetWorld_Structures.fbx)`)
+		end
+	end
+end
+
 function FactoryService.start()
 	PlotService.setup(WorldService.plots)
+	setupWorldPrompts()
 	Remotes.Request.OnServerInvoke = onRequest
 	Remotes.GetCodex.OnServerInvoke = onGetCodex
 	Players.PlayerAdded:Connect(onPlayerAdded)

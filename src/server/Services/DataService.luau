@@ -22,6 +22,7 @@ type Session = {
 	canSave: boolean,
 	saving: boolean,
 	joinedAt: number,
+	testMode: boolean,
 }
 
 local sessions: { [Player]: Session } = {}
@@ -96,6 +97,7 @@ function DataService.load(player: Player): (any, boolean, string?)
 	local profile
 	local canSave = false
 	local message: string? = nil
+	local testMode = false
 
 	if store then
 		local ok, result = withRetries("chargement " .. player.Name, function()
@@ -122,12 +124,19 @@ function DataService.load(player: Player): (any, boolean, string?)
 	-- Mode test : seulement dans Roblox Studio, jamais sur les vrais serveurs
 	if RunService:IsStudio() and GameConfig.StudioTestCoins > 0 then
 		profile.BrainCoins = math.max(profile.BrainCoins, GameConfig.StudioTestCoins)
+		testMode = true
 		canSave = false -- on ne mélange pas les BrainCoins de test avec une vraie sauvegarde
 		message = "Mode test Studio : BrainCoins offerts, rien n'est sauvegardé (GameConfig.StudioTestCoins = 0 pour l'enlever)."
 	end
 
-	sessions[player] = { profile = profile, canSave = canSave, saving = false, joinedAt = os.clock() }
+	sessions[player] = { profile = profile, canSave = canSave, saving = false, joinedAt = os.clock(), testMode = testMode }
 	return profile, isNew, message
+end
+
+-- Mode test Studio actif pour ce joueur ? (BrainCoins offerts, pas de sauvegarde)
+function DataService.isTestMode(player: Player): boolean
+	local s = sessions[player]
+	return s ~= nil and s.testMode
 end
 
 function DataService.get(player: Player): any?

@@ -3,8 +3,9 @@
 --
 --   id        identifiant stable (sauvegardé dans le DataStore : ne jamais le renommer)
 --   rank      ordre de déblocage : on ne peut acheter le rang N qu'après le rang N-1
---   cost      prix en BrainCoins (les boutons d'achat modélisés dans Blender affichent 15 / 100 / 500 / 2K / 10K)
+--   cost      prix en BrainCoins (les boutons d'achat modélisés dans Blender affichent 15 / 100 / 500 / 2K / 10K / 50K / 250K / 1M / 5M)
 --   pad       bouton d'achat physique de la parcelle (modèle Blender « BuyPad_<couleur> »), ou nil
+--             (rangs 7 à 10 : boutons sur l'allée centrale, devant chaque machine)
 --   models    pièces de la parcelle (modèles Blender) qui apparaissent quand la machine est achetée :
 --             nom du modèle + position locale dans la parcelle (x, z), comme dans InternetWorldLayout.json
 --   available false = machine visible dans la boutique mais pas encore programmée (« Bientôt »)
@@ -86,37 +87,41 @@ local Machines: { Machine } = {
 		id = "Reactor",
 		rank = 7,
 		name = "Réacteur",
-		description = "Booste les revenus de toute l'usine.",
+		description = "Revenus de toute l'usine x1,5 !",
 		cost = 50000,
+		pad = "BuyPad_violet",
 		models = { { name = "Reactor", x = -11, z = -5 } },
-		available = false,
+		available = true,
 	},
 	{
 		id = "Laboratory",
 		rank = 8,
 		name = "Laboratoire",
-		description = "Augmente les chances de raretés.",
+		description = "Chance de Brainrots rares x1,5 (générateurs et fusions).",
 		cost = 250000,
+		pad = "BuyPad_red",
 		models = { { name = "Laboratory", x = 9, z = -5 } },
-		available = false,
+		available = true,
 	},
 	{
 		id = "QuantumGenerator",
 		rank = 9,
 		name = "Générateur quantique",
-		description = "Fabrique des Brainrots à une vitesse folle.",
+		description = "Tes générateurs vont 2 fois plus vite !",
 		cost = 1000000,
+		pad = "BuyPad_blue",
 		models = { { name = "QuantumGenerator", x = 29, z = -5 } },
-		available = false,
+		available = true,
 	},
 	{
 		id = "RealityCore",
 		rank = 10,
 		name = "Reality Core",
-		description = "La machine ultime. Ouvre la porte vers une nouvelle réalité.",
+		description = "Revenus x2 et ouvre le portail New Reality (Rebirth) !",
 		cost = 5000000,
+		pad = "BuyPad_white",
 		models = { { name = "RealityCore", x = 0, z = -22 } },
-		available = false,
+		available = true,
 	},
 }
 

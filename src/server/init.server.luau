@@ -5,7 +5,7 @@
 --   2. DataService    sauvegarde DataStore (chargement, sauvegarde auto, arrêt du serveur)
 --   3. FactoryService boucle de jeu : parcelles, générateurs, Brainrots, BrainCoins, achats
 --
--- Prévu ensuite (la structure est prête dans Shared/Systems) : Fusion, Mutation, Rebirth, classements.
+-- Prévu ensuite : classements (panneaux RICHESSE / REBIRTHS / CODEX du hub).
 
 local Services = script:WaitForChild("Services")
 

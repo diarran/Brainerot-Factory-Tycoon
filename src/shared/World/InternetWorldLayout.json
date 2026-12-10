@@ -226,6 +226,70 @@
    "triangles": 3019,
    "parts": 5
   },
+  "Machine_BuyPad_violet": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3402,
+   "parts": 5
+  },
+  "Machine_BuyPad_red": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3882,
+   "parts": 5
+  },
+  "Machine_BuyPad_blue": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 2886,
+   "parts": 5
+  },
+  "Machine_BuyPad_white": {
+   "category": "Machines",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    2.0,
+    -0.025
+   ],
+   "bboxSize": [
+    3.9,
+    4.0,
+    4.05
+   ],
+   "triangles": 3270,
+   "parts": 5
+  },
   "Prop_Tree0": {
    "category": "Props",
    "children": [],
@@ -543,7 +607,7 @@
     40.585,
     104.747
    ],
-   "triangles": 3260,
+   "triangles": 3265,
    "parts": 17
   },
   "Island_HubBottom": {
@@ -559,7 +623,23 @@
     46.579,
     101.661
    ],
-   "triangles": 3317,
+   "triangles": 3312,
+   "parts": 18
+  },
+  "Struct_UpgradeBoard": {
+   "category": "Structures",
+   "children": [],
+   "bboxCenter": [
+    0.0,
+    8.315,
+    -0.31
+   ],
+   "bboxSize": [
+    14.8,
+    16.63,
+    2.78
+   ],
+   "triangles": 11820,
    "parts": 18
   },
   "Prop_BrainCoin": {
@@ -844,6 +924,61 @@
       28.0,
       0.4,
       27.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_violet",
+     "pos": [
+      -11.0,
+      0.4,
+      6.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_red",
+     "pos": [
+      9.0,
+      0.4,
+      6.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_blue",
+     "pos": [
+      29.0,
+      0.4,
+      6.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Machine_BuyPad_white",
+     "pos": [
+      0.0,
+      0.4,
+      -13.0
+     ],
+     "yaw": 0.0,
+     "tilt": 0.0,
+     "scale": 1.0
+    },
+    {
+     "asset": "Struct_UpgradeBoard",
+     "pos": [
+      -22.0,
+      0.3,
+      -20.0
      ],
      "yaw": 0.0,
      "tilt": 0.0,
@@ -1834,8 +1969,8 @@
     23.719,
     3.25
    ],
-   "triangles": 9227,
-   "parts": 8
+   "triangles": 9119,
+   "parts": 7
   },
   "Struct_Leaderboard_RICHESSE": {
    "category": "Structures",
@@ -1930,7 +2065,7 @@
     12.6,
     6.287
    ],
-   "triangles": 6738,
+   "triangles": 6739,
    "parts": 7
   },
   "Struct_GiantMonitor": {

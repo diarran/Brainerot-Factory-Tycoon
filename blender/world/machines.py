@@ -430,8 +430,8 @@ def buy_pad(label="$100", color="lime"):
     torus("PadRing", M("white"), (0, 0, 0.45), R=1.75, r=0.1, coll=c, segs=48)
     cylinder("Post", METAL(), (0, 1.9, 1.6), r=0.12, depth=3.2, coll=c)
     prism("Sign", M(color), rounded_rect_pts(3.0, 1.2, 0.4), 0.3, loc=(0, 1.9, 3.4), bevel=0.06, coll=c)
-    text3d("SignText", label, M("white"), loc=(0, 1.72, 3.38), size=0.75, extrude=0.06, bevel=0.015, coll=c,
-           outline=M("ink"), outline_w=0.03)
+    text3d("SignText", label, M("ink" if color == "white" else "white"), loc=(0, 1.72, 3.38), size=0.75 if len(label) <= 4 else 0.6, extrude=0.06, bevel=0.015, coll=c,
+           outline=M("violet" if color == "white" else "ink"), outline_w=0.03)
     return c
 
 

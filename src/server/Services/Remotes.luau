@@ -1,13 +1,14 @@
 -- Remotes : les canaux entre le serveur et l'interface du joueur (créés au lancement).
 --   Request   (RemoteFunction) client -> serveur : action, argument  -> { ok, message }  (ou { ok, state } pour "GetState")
 --             actions : "Buy" (id de machine), "Sell" (id de Brainrot), "Collect" (id de générateur), "Home", "GetState",
---                       "Fuse" (liste de 2 ou 3 ids de Brainrots), "Mutate" (id de Brainrot)
+--                       "Fuse" (liste de 2 ou 3 ids de Brainrots), "Mutate" (id de Brainrot),
+--                       "Rebirth" (portail New Reality), "Upgrade" (id d'amélioration, Config/Upgrades)
 --   GetCodex  (RemoteFunction) client -> serveur : liste des fiches Brainropedia découvertes
 --   State     (RemoteEvent)    serveur -> client : état complet (machines, Brainrots, atelier...)
 --   Coins     (RemoteEvent)    serveur -> client : BrainCoins + revenu/s (chaque seconde)
 --   Notify    (RemoteEvent)    serveur -> client : message à afficher (texte, type)
---   OpenMenu  (RemoteEvent)    serveur -> client : ouvre une fenêtre ("Fusion" / "Mutation") quand on utilise une machine
---   Reveal    (RemoteEvent)    serveur -> client : grande annonce d'une nouvelle créature (fusion ou mutation)
+--   OpenMenu  (RemoteEvent)    serveur -> client : ouvre une fenêtre ("Fusion" / "Mutation" / "Rebirth" / "Upgrades")
+--   Reveal    (RemoteEvent)    serveur -> client : grande annonce (fusion, mutation, Rebirth)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
