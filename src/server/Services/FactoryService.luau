@@ -3,7 +3,8 @@
 --   1. le joueur arrive -> il reçoit une parcelle et son usine (sauvegarde) est reconstruite
 --   2. ses générateurs fabriquent des Brainrots (un toutes les quelques secondes)
 --      - sans Convoyeur : le Brainrot attend à la sortie du générateur, le joueur appuie sur E pour le récupérer
---      - avec Convoyeur : il part tout seul sur le tapis jusqu'à l'atelier
+--      - avec Convoyeur : il part tout seul sur le tapis, traverse le Fusionneur et le Stockage s'ils sont achetés,
+--        puis descend et marche jusqu'à sa place dans l'atelier
 --   3. dans l'atelier, chaque Brainrot rapporte des BrainCoins chaque seconde
 --   4. les BrainCoins achètent les machines des rangs suivants (boutons au sol ou boutique)
 --   5. atelier plein ? on vend un Brainrot (E dessus, ou depuis « Mes Brainrots »)
@@ -19,6 +20,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -80,6 +82,7 @@ type PlayerState = {
 local states: { [Player]: PlayerState } = {}
 local portalModel: Model? = nil -- portail « New Reality » du hub (modèle Blender Struct_RebirthPortal)
 local setupMachinePrompts: (PlayerState) -> () -- défini plus bas (Fusionneur, Chambre de mutation)
+local machineBurst: (PlayerState, string, Color3, number) -> () -- défini plus bas (éclair sur une machine)
 local buildFactory: (PlayerState) -> () -- défini plus bas (arrivée du joueur et Rebirth)
 local sendHome: (PlayerState) -> () -- défini plus bas (téléporte le joueur à l'entrée de sa parcelle)
 
@@ -237,6 +240,199 @@ local function travel(model: Model, points: { CFrame }, hop: boolean, done: () -
 end
 
 ---------------------------------------------------------------------------
+-- Trajets dans la parcelle : le tapis traverse les machines achetées, puis le Brainrot
+-- descend et marche jusqu'à sa place en contournant les machines et les boutons d'achat.
+-- Toutes les positions sont en coordonnées locales de la parcelle (comme InternetWorldLayout.json).
+---------------------------------------------------------------------------
+local BELT_Y = 2.6 -- dessus du tapis
+local GROUND_Y = 0.4 -- sol de la parcelle
+local LINE_Z = 16 -- ligne de production : Générateur -> tapis -> Fusionneur -> tapis -> Stockage
+local LANE_Z = 22.5 -- allée devant la ligne de production
+local WORKSHOP_LANE_Z = 32.4 -- allée devant l'atelier
+local HOP_X = -19.5 -- endroit où l'on saute par-dessus le tapis (Brainrots qui sortent de la Chambre de mutation)
+local CROSS_X = { -25, -14, -2, 10, 22, 34 } -- passages entre les boutons d'achat (z = 27)
+local BELT_SPEED = 9 -- studs / seconde sur le tapis
+local WALK_SPEED = 8 -- studs / seconde à pied
+
+type Step = {
+	cf: CFrame, -- où aller
+	speed: number?,
+	hop: number?, -- hauteur d'un saut pendant ce trajet
+	waddle: boolean?, -- petits pas qui se dandinent
+	-- à l'arrivée : action qui met le trajet en pause ; resume(nouveauDépart?) le relance
+	after: ((resume: (CFrame?) -> ()) -> ())?,
+}
+
+-- Fait suivre au modèle une suite d'étapes, image par image, puis appelle done
+local function move(model: Model, steps: { Step }, done: () -> ())
+	if #steps == 0 then
+		done()
+		return
+	end
+	local index = 1
+	local from = model:GetPivot()
+	local progress = 0
+	local paused = false
+	local conn: RBXScriptConnection
+	conn = RunService.Heartbeat:Connect(function(dt)
+		if not model.Parent then
+			conn:Disconnect()
+			return
+		end
+		if paused then
+			return
+		end
+		local step = steps[index]
+		local dist = (step.cf.Position - from.Position).Magnitude
+		local duration = math.max(dist / (step.speed or WALK_SPEED), 0.12)
+		progress = math.min(progress + dt / duration, 1)
+		local t = progress
+		local pos = from.Position:Lerp(step.cf.Position, t)
+		local rot = from.Rotation:Lerp(step.cf.Rotation, math.min(1, t * 5))
+		if step.hop then
+			pos += Vector3.new(0, math.sin(t * math.pi) * step.hop, 0)
+		end
+		if step.waddle then
+			local walked = t * dist
+			pos += Vector3.new(0, math.abs(math.sin(walked * 1.7)) * 0.4, 0)
+			rot *= CFrame.Angles(0, 0, math.sin(walked * 1.7) * 0.12)
+		end
+		model:PivotTo(CFrame.new(pos) * rot)
+		if progress >= 1 then
+			model:PivotTo(step.cf)
+			from = step.cf
+			progress = 0
+			index += 1
+			local finished = index > #steps
+			if step.after then
+				paused = true
+				step.after(function(newFrom: CFrame?)
+					if newFrom then
+						from = newFrom
+						if model.Parent then
+							model:PivotTo(newFrom)
+						end
+					end
+					paused = false
+					if finished then
+						conn:Disconnect()
+						done()
+					end
+				end)
+			elseif finished then
+				conn:Disconnect()
+				done()
+			end
+		end
+	end)
+end
+
+local function tweenScale(model: Model, from: number, to: number, seconds: number, done: (() -> ())?)
+	local scale = Instance.new("NumberValue")
+	scale.Value = from
+	scale.Changed:Connect(function(v)
+		if model.Parent then
+			model:ScaleTo(math.max(v, 0.01))
+		end
+	end)
+	local style = if to < from then Enum.EasingDirection.In else Enum.EasingDirection.Out
+	local tween = TweenService:Create(scale, TweenInfo.new(seconds, Enum.EasingStyle.Back, style), { Value = to })
+	tween.Completed:Connect(function()
+		scale:Destroy()
+		if done then
+			done()
+		end
+	end)
+	tween:Play()
+end
+
+local function toLocal(state: PlayerState, pos: Vector3): Vector3
+	return state.plot.model.WorldPivot:PointToObjectSpace(pos)
+end
+
+-- Orientation d'un Brainrot qui regarde vers la direction (dx, dz) de la parcelle.
+-- Les places de l'atelier regardent vers l'entrée (+Z) : elles servent de référence.
+local function facing(state: PlayerState, dx: number, dz: number): CFrame
+	local plotRot = state.plot.model.WorldPivot.Rotation
+	local ref = state.plot.slots[1]
+	local fix = if ref then plotRot:Inverse() * ref.Rotation else CFrame.Angles(0, math.pi, 0)
+	if math.abs(dx) + math.abs(dz) < 1e-3 then
+		dx, dz = 0, 1
+	end
+	return plotRot * CFrame.Angles(0, math.atan2(dx, dz), 0) * fix
+end
+
+-- Position locale (x, y, z) -> CFrame monde, tourné vers la direction donnée
+local function spot(state: PlayerState, x: number, y: number, z: number, dx: number, dz: number): CFrame
+	return CFrame.new(plotCF(state, x, y, z).Position) * facing(state, dx, dz)
+end
+
+-- Étapes à pied depuis une position locale jusqu'à une place de l'atelier
+local function walkSteps(state: PlayerState, fromL: Vector3, slot: number): { Step }
+	local target = state.plot.slots[slot]
+	local steps: { Step } = {}
+	if not target then
+		return steps
+	end
+	local tL = toLocal(state, target.Position)
+	local cx, cz = fromL.X, fromL.Z
+	local function go(x: number, z: number)
+		local dx, dz = x - cx, z - cz
+		if math.abs(dx) + math.abs(dz) < 0.3 then
+			return
+		end
+		table.insert(steps, { cf = spot(state, x, GROUND_Y, z, dx, dz), waddle = true })
+		cx, cz = x, z
+	end
+	if cz < LINE_Z - 4 then
+		-- derrière la ligne de production : on va jusqu'au tapis et on saute par-dessus
+		go(HOP_X, cz)
+		go(HOP_X, LINE_Z - 5)
+		table.insert(steps, { cf = spot(state, HOP_X, GROUND_Y, LANE_Z, 0, 1), hop = 5, speed = 11 })
+		cz = LANE_Z
+	elseif cz < WORKSHOP_LANE_Z - 7 then
+		go(cx, LANE_Z)
+	end
+	if cz < WORKSHOP_LANE_Z - 7 then
+		-- passe entre les boutons d'achat, par le passage le plus proche de sa place
+		local best = CROSS_X[1]
+		for _, x in CROSS_X do
+			if math.abs(x - tL.X) < math.abs(best - tL.X) then
+				best = x
+			end
+		end
+		go(best, LANE_Z)
+		go(best, WORKSHOP_LANE_Z)
+	else
+		go(cx, WORKSHOP_LANE_Z)
+	end
+	go(tL.X, WORKSHOP_LANE_Z)
+	table.insert(steps, { cf = target, waddle = true })
+	return steps
+end
+
+-- Avale le Brainrot dans une machine du tapis et le fait ressortir de l'autre côté
+local function passThrough(model: Model, exitCF: CFrame, glow: (() -> ())?): (resume: (CFrame?) -> ()) -> ()
+	return function(resume)
+		local size = 1
+		tweenScale(model, size, 0.05, 0.25, function()
+			if glow then
+				glow()
+			end
+			task.delay(0.55, function()
+				if not model.Parent then
+					return
+				end
+				model:PivotTo(exitCF)
+				tweenScale(model, 0.05, size, 0.3, function()
+					resume(exitCF)
+				end)
+			end)
+		end)
+	end
+end
+
+---------------------------------------------------------------------------
 -- Atelier
 ---------------------------------------------------------------------------
 local function freeSlot(state: PlayerState): number?
@@ -362,17 +558,44 @@ local function deliver(state: PlayerState, gen: GenState): boolean
 	model.Name = "Brainrot_" .. b.Id
 	gen.cycleEnd = now() + Economy.generatorInterval(state.profile)
 
-	local target = state.plot.slots[slot]
-	local start = model:GetPivot()
 	model:ScaleTo(1)
-	local points = { start }
-	if gen.id == "Generator" and state.profile.Machines.Conveyor then
-		-- le long du tapis, puis saut vers l'atelier
-		local beltEnd = plotCF(state, CONVEYOR_END_X, 2.6, 16)
-		table.insert(points, CFrame.new(beltEnd.Position) * start.Rotation)
+	local m = state.profile.Machines
+	local steps: { Step } = {}
+	local exitL: Vector3
+	if gen.id == "Generator" and m.Conveyor then
+		-- le tapis : il traverse chaque machine achetée de la ligne de production
+		local function belt(x: number)
+			table.insert(steps, { cf = spot(state, x, BELT_Y, LINE_Z, 1, 0), speed = BELT_SPEED })
+		end
+		if m.Fuser then
+			belt(-11)
+			steps[#steps].after = passThrough(model, spot(state, -2.5, BELT_Y, LINE_Z, 1, 0), function()
+				machineBurst(state, "Fuser", Color3.fromHex("#ff3fb4"), 0.8)
+			end)
+			if m.Storage then
+				belt(14.5)
+				local out = spot(state, 21.5, GROUND_Y, LANE_Z, 0, 1)
+				steps[#steps].after = passThrough(model, out, function()
+					machineBurst(state, "Storage", Color3.fromHex("#ffd23f"), 0.8)
+				end)
+				exitL = Vector3.new(21.5, GROUND_Y, LANE_Z)
+			else
+				belt(4.5)
+				table.insert(steps, { cf = spot(state, 4.5, GROUND_Y, LANE_Z, 0, 1), hop = 2.5, speed = WALK_SPEED })
+				exitL = Vector3.new(4.5, GROUND_Y, LANE_Z)
+			end
+		else
+			belt(CONVEYOR_END_X - 1)
+			table.insert(steps, { cf = spot(state, CONVEYOR_END_X - 1, GROUND_Y, LANE_Z, 0, 1), hop = 2.5, speed = WALK_SPEED })
+			exitL = Vector3.new(CONVEYOR_END_X - 1, GROUND_Y, LANE_Z)
+		end
+	else
+		exitL = toLocal(state, model:GetPivot().Position)
 	end
-	table.insert(points, target)
-	travel(model, points, true, function()
+	for _, step in walkSteps(state, exitL, slot) do
+		table.insert(steps, step)
+	end
+	move(model, steps, function()
 		if states[state.player] == state and state.models[b.Id] == model then
 			markWorking(state, b, model)
 		end
@@ -567,7 +790,7 @@ local function machineTop(state: PlayerState, id: string, height: number): CFram
 end
 
 -- Éclair de lumière + particules sur une machine pendant une fusion / mutation
-local function machineBurst(state: PlayerState, id: string, color: Color3, seconds: number)
+machineBurst = function(state: PlayerState, id: string, color: Color3, seconds: number)
 	local model = machineModel(state, id)
 	local anchor = model and PlotService.mainPart(model)
 	if not anchor then
@@ -661,7 +884,16 @@ local function emerge(state: PlayerState, b, from: CFrame)
 		if not model.Parent then
 			return
 		end
-		travel(model, { model:GetPivot(), state.plot.slots[slot] }, true, function()
+		-- saute devant la machine, puis marche jusqu'à sa place
+		local fromL = toLocal(state, from.Position)
+		local frontL = Vector3.new(fromL.X, GROUND_Y, fromL.Z + 7)
+		local steps: { Step } = {
+			{ cf = spot(state, frontL.X, frontL.Y, frontL.Z, 0, 1), hop = 3, speed = 12 },
+		}
+		for _, step in walkSteps(state, frontL, slot) do
+			table.insert(steps, step)
+		end
+		move(model, steps, function()
 			if states[state.player] == state and state.models[b.Id] == model then
 				markWorking(state, b, model)
 			end
