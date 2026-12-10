@@ -4,14 +4,21 @@
 local Shared = script.Parent.Parent
 local GameConfig = require(Shared.Config.GameConfig)
 local Machines = require(Shared.Config.Machines)
+local Upgrades = require(Shared.Config.Upgrades)
 
 local Economy = {}
 
--- Multiplicateur global de revenu.
--- Futur : Brain Cells (bonus permanent), gamepass x2 Revenus, Réacteur...
+-- Multiplicateur global de revenu : amélioration « Revenus » (Brain Cells), Réacteur, Reality Core, gamepass x2.
+-- Les Brain Cells ne donnent plus de bonus toutes seules : on les dépense au tableau d'améliorations.
 function Economy.incomeMultiplier(profile): number
-	local mult = 1
-	mult *= 1 + 0.1 * (profile.BrainCells or 0) -- +10 % par Brain Cell (Rebirth)
+	local mult = Upgrades.incomeMultiplier(profile)
+	local owned = profile.Machines or {}
+	if owned.Reactor then
+		mult *= GameConfig.ReactorIncomeMult
+	end
+	if owned.RealityCore then
+		mult *= GameConfig.RealityCoreIncomeMult
+	end
 	if profile.GamePasses and profile.GamePasses.DoubleRevenue then
 		mult *= 2
 	end
@@ -43,15 +50,20 @@ function Economy.sellPrice(brainCoinPerSecond: number): number
 end
 
 function Economy.generatorInterval(profile): number
-	if profile.Machines.Conveyor then
-		return GameConfig.GeneratorIntervalWithConveyor
+	local interval = if profile.Machines.Conveyor then GameConfig.GeneratorIntervalWithConveyor else GameConfig.GeneratorInterval
+	if profile.Machines.QuantumGenerator then
+		interval *= GameConfig.QuantumIntervalMult
 	end
-	return GameConfig.GeneratorInterval
+	interval *= Upgrades.intervalMultiplier(profile)
+	return math.max(1, math.floor(interval * 10 + 0.5) / 10)
 end
 
--- Chance de rareté (1 = normal). Futur : gamepass Lucky (+50 %), Laboratoire, Brain Cells.
+-- Chance de rareté (1 = normal) : gamepass Lucky (+50 %), Laboratoire, amélioration « Chance » (Brain Cells).
 function Economy.luck(profile): number
-	local luck = 1
+	local luck = Upgrades.luckMultiplier(profile)
+	if profile.Machines and profile.Machines.Laboratory then
+		luck *= GameConfig.LaboratoryLuckMult
+	end
 	if profile.GamePasses and profile.GamePasses.Lucky then
 		luck *= 1.5
 	end

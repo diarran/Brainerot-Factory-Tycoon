@@ -240,8 +240,13 @@ def player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hal
     P(conv, 21.5, -6.5, rz=90)
     # boutons d'achat
     # boutons d'achat (rangs 2 à 6), décalés à droite pour laisser la place au 2e générateur
-    for (x, y), pad in zip([(-20, -27), (-8, -27), (4, -27), (16, -27), (28, -27)], pads):
+    for (x, y), pad in zip([(-20, -27), (-8, -27), (4, -27), (16, -27), (28, -27)], pads[:5]):
         P(pad, x, y)
+    # boutons d'achat des rangs 7 à 10 : sur l'allée centrale, devant chaque machine (le Reality Core : devant lui)
+    for (x, y), pad in zip([(-11, -6), (9, -6), (29, -6), (0, 13)], pads[5:]):
+        P(pad, x, y)
+    # tableau d'améliorations (joueur / Brainrots), derrière le Réacteur, face à l'entrée
+    P(extra["board"], -22, 20, z=0.3)
     # décor
     P(gate, 0, -46, z=0)
     for x in range(-44, 45, 8):
@@ -312,7 +317,6 @@ def title_sign():
     for side in (-1, 1):
         box(f"Leg{side}", M("ink"), (side * 15, 0.6, 6), (1.5, 1.5, 12), bevel=0.3, coll=c)
     prism("Panel", M("purple"), rounded_rect_pts(40, 13, 3.0), 1.6, loc=(0, 1.2, 15), bevel=0.4, coll=c)
-    prism("GLOW_PanelEdge", NEON("cyan", 5), rounded_rect_pts(41, 14, 3.4), 0.6, loc=(0, 1.6, 15), coll=c)
     text3d("T1", "BRAINROT", M("yellow", coat=1.0, rough=0.2), loc=(0, -0.2, 17.7), size=6.0, extrude=0.9, bevel=0.15, coll=c,
            outline=M("#ff5a00"), outline_w=0.22)
     text3d("T2", "FACTORY TYCOON", M("white", coat=1.0, rough=0.2), loc=(0, -0.2, 11.8), size=3.4, extrude=0.6, bevel=0.1, coll=c,
@@ -358,6 +362,51 @@ def rebirth_portal():
         sphere(f"Rune{k}", NEON(["cyan", "yellow"][k % 2], 5), (7.0 * math.cos(a), -1.0, 9.0 + 7.0 * math.sin(a)), (0.55, 0.3, 0.55), coll=c)
     prism("Banner", M("lime"), rounded_rect_pts(12, 2.4, 0.8), 0.8, loc=(0, -0.6, 18.2), bevel=0.15, coll=c)
     text3d("BannerText", "NEW REALITY", M("ink"), loc=(0, -1.05, 18.2), size=1.4, extrude=0.1, bevel=0.02, coll=c)
+    return c
+
+
+def upgrade_board():
+    """Tableau d'améliorations de la parcelle : à gauche le JOUEUR, à droite les BRAINROTS."""
+    c = new_asset("Struct", "UpgradeBoard")
+    # pieds + socle
+    for side in (-1, 1):
+        box(f"Post{side}", M("ink"), (side * 6.2, 0.5, 5.0), (0.9, 0.9, 10.0), bevel=0.2, coll=c)
+        box(f"Foot{side}", M("purple_dk"), (side * 6.2, 0.5, 0.35), (2.4, 2.4, 0.7), bevel=0.2, coll=c)
+    # grand panneau
+    prism("Frame", M("purple"), rounded_rect_pts(14.4, 10.4, 1.4), 1.0, loc=(0, 0, 7.6), bevel=0.25, coll=c)
+    prism("Header", M("white"), rounded_rect_pts(11.4, 2.0, 0.8), 1.2, loc=(0, 0, 13.2), bevel=0.1, coll=c)
+    text3d("Title", "AMÉLIORATIONS", M("purple", coat=1.0), loc=(0, -0.68, 13.2), size=1.1, extrude=0.08, bevel=0.02, coll=c)
+    # icône Brain Cell au sommet
+    sphere("CellIcon", M("pink_lt", coat=1.0), (0, 0, 15.3), (1.0, 0.7, 0.85), coll=c)
+    torus("GLOW_CellRing", NEON("pink", 5), (0, 0, 15.3), R=1.25, r=0.08, rot=(math.radians(90), 0, 0), coll=c)
+    # deux colonnes
+    for side, col, title in ((-1, "cyan", "JOUEUR"), (1, "pink", "BRAINROTS")):
+        x = side * 3.45
+        prism(f"Panel{side}", M("navy"), rounded_rect_pts(6.3, 8.6, 0.8), 0.3, loc=(x, -0.55, 7.4), bevel=0.06, coll=c)
+        prism(f"PanelHead{side}", M(col), rounded_rect_pts(5.7, 1.4, 0.6), 0.3, loc=(x, -0.75, 10.8), bevel=0.06, coll=c)
+        text3d(f"PanelTitle{side}", title, M("ink"), loc=(x, -0.95, 10.8), size=0.75, extrude=0.05, bevel=0.01, coll=c)
+        # lignes d'amélioration : pastille icône + barre de niveaux
+        rows = 2 if side < 0 else 3
+        for r in range(rows):
+            z = (8.3 - r * 2.8) if side < 0 else (9.0 - r * 1.75)
+            cylinder(f"Bullet{side}_{r}", M("white"), (x - 2.15, -0.8, z), r=0.6, depth=0.25, rot=(math.radians(90), 0, 0), bevel=0.06, coll=c)
+            for k in range(5):
+                lit = k < 2
+                box(f"Pip{side}_{r}_{k}", NEON(col, 4) if lit else M("steel_dk"), (x - 1.0 + k * 0.78, -0.78, z), (0.6, 0.2, 0.5), bevel=0.06, coll=c)
+    # icônes joueur : basket (vitesse) et flèche (saut)
+    box("ShoeSole", M("white"), (-5.6, -1.0, 8.05), (0.8, 0.12, 0.18), bevel=0.05, coll=c)
+    box("ShoeTop", M("red"), (-5.68, -1.0, 8.35), (0.6, 0.14, 0.42), bevel=0.12, coll=c)
+    prism("JumpArrow", M("lime"), [(-0.32, -0.3), (0.32, -0.3), (0.32, 0.05), (0.5, 0.05), (0, 0.45), (-0.5, 0.05), (-0.32, 0.05)], 0.12,
+          loc=(-5.6, -1.0, 5.45), coll=c)
+    # icônes Brainrots : pièce (revenus), trèfle (chance), éclair (production)
+    cylinder("CoinIcon", M("yellow", metal=0.6, rough=0.2), (1.3, -1.0, 9.0), r=0.38, depth=0.12, rot=(math.radians(90), 0, 0), bevel=0.04, coll=c)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        sphere(f"Clover{k}", M("green"), (1.3 + 0.2 * math.cos(a), -1.0, 7.25 + 0.2 * math.sin(a)), (0.2, 0.08, 0.2), coll=c)
+    prism("Bolt", M("orange"), [(0.05, 0.45), (-0.25, -0.02), (-0.02, -0.02), (-0.12, -0.45), (0.25, 0.08), (0.02, 0.08)], 0.12,
+          loc=(1.3, -1.0, 5.5), coll=c)
+    # néons du cadre
+    box("GLOW_Base", NEON("lime", 4), (0, -0.55, 2.55), (13.0, 0.15, 0.15), bevel=0.0, coll=c)
     return c
 
 
@@ -532,7 +581,8 @@ def mini_island(trees, crys):
 def build_world():
     mach = {f.__name__: f() for f in MC.ALL if f.__name__ != "conveyor"}
     conv = MC.conveyor()
-    pads = [MC.buy_pad(t, col) for t, col in (("$15", "lime"), ("$100", "cyan"), ("$500", "yellow"), ("$2K", "orange"), ("$10K", "pink"))]
+    pads = [MC.buy_pad(t, col) for t, col in (("$15", "lime"), ("$100", "cyan"), ("$500", "yellow"), ("$2K", "orange"), ("$10K", "pink"),
+                                              ("$50K", "violet"), ("$250K", "red"), ("$1M", "blue"), ("$5M", "white"))]
     trees = [PR.cyber_tree(i) for i in range(4)]
     bushes = [PR.bush(i) for i in range(3)]
     pix = [PR.pixel_bush(i) for i in range(2)]
@@ -548,7 +598,7 @@ def build_world():
     bottom_hub = island_bottom("HubBottom", HUB_R * 0.98, HUB_R * 0.98, 46, 9)
     brainrots = [brainrot_asset("Banana", "TV", "Crown"), brainrot_asset("Shark", "Shark", "Sunglasses"), brainrot_asset("Toilet", "Crocodile", "Sunglasses"),
                  brainrot_asset("Crocodile", "Banana", "Wings"), brainrot_asset("Shark", "TV", "Rocket"), brainrot_asset("Banana", "Shark", "Crown")]
-    extra = dict(brainrots=brainrots, coin=PR.coin(), crates=[PR.crate_stack(0), PR.crate_stack(1)], barrels=PR.barrels())
+    extra = dict(board=upgrade_board(), brainrots=brainrots, coin=PR.coin(), crates=[PR.crate_stack(0), PR.crate_stack(1)], barrels=PR.barrels())
     plot = player_plot(conv, mach, pads, trees, bushes, pix, lamp, fence_seg, gate, hall, rack, crt, crys, fall, bottom_plot, extra)
     hub_assets = dict(brain=brain_statue(), title=title_sign(),
                       lb=[leaderboard("RICHESSE", "yellow", "coin"), leaderboard("REBIRTHS", "lime", "rebirth"), leaderboard("CODEX", "violet", "book")],

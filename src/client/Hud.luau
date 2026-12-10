@@ -1,7 +1,9 @@
 -- Hud : l'interface du joueur (construite par code, pas d'images à importer).
 --   * en haut : BrainCoins + revenu par seconde
---   * à gauche : boutons Usine, Mes Brainrots, Fusion, Mutation, Brainropedia, Mon usine (retour à la parcelle)
---   * fenêtres : boutique des machines, liste des Brainrots (vente), Fusionneur, Chambre de mutation, Brainropedia
+--   * à côté : Brain Cells (monnaie définitive du Rebirth)
+--   * à gauche : boutons Usine, Mes Brainrots, Fusion, Mutation, Brainropedia, Améliorations, Rebirth, Mon usine
+--   * fenêtres : boutique des machines, liste des Brainrots (vente), Fusionneur, Chambre de mutation, Brainropedia,
+--                tableau d'améliorations (Joueur / Brainrots), portail New Reality (Rebirth)
 --   * grande annonce quand une nouvelle créature sort d'une machine
 --   * messages : petites bulles sous les BrainCoins
 
@@ -17,6 +19,8 @@ local Machines = require(Shared.Config.Machines)
 local Economy = require(Shared.Systems.Economy)
 local Fusion = require(Shared.Systems.Fusion)
 local Mutation = require(Shared.Systems.Mutation)
+local Rebirth = require(Shared.Systems.Rebirth)
+local Upgrades = require(Shared.Config.Upgrades)
 local Format = require(Shared.Util.Format)
 
 local player = Players.LocalPlayer
@@ -112,6 +116,20 @@ local coinBox = new("Frame", {
 }, { corner(20), stroke(COLORS.yellow, 3) })
 local coinText = label({ Position = UDim2.new(0, 10, 0, 4), Size = UDim2.new(1, -20, 0, 42), Text = "🧠 0", TextColor3 = COLORS.yellow, Parent = coinBox })
 local incomeText = label({ Position = UDim2.new(0, 10, 0, 46), Size = UDim2.new(1, -20, 0, 22), Text = "+0 / s", TextColor3 = COLORS.green, Parent = coinBox })
+
+-- Brain Cells (gagnées au Rebirth, gardées pour toujours)
+local CELL = "🔮"
+local cellBox = new("Frame", {
+	Name = "BrainCells",
+	AnchorPoint = Vector2.new(0, 0),
+	Position = UDim2.new(0.5, 158, 0, 8),
+	Size = UDim2.fromOffset(120, 44),
+	BackgroundColor3 = COLORS.panel,
+	BackgroundTransparency = 0.1,
+	Visible = false,
+	Parent = gui,
+}, { corner(16), stroke(COLORS.pink, 3) })
+local cellText = label({ Position = UDim2.new(0, 8, 0, 4), Size = UDim2.new(1, -16, 1, -8), Text = CELL .. " 0", TextColor3 = Color3.fromRGB(255, 160, 230), Parent = cellBox })
 
 -- Messages
 local toastList = new("Frame", {
@@ -517,6 +535,96 @@ codex.refresh = function()
 	end)
 end
 
+-- Tableau d'améliorations : deux colonnes, comme le tableau modélisé dans la parcelle
+local upgrades = makeWindow("Upgrades", "⬆️ Améliorations", COLORS.cyan)
+local SECTIONS = {
+	{ id = "Player", title = "🏃 JOUEUR  ·  payé en BrainCoins", color = COLORS.cyan },
+	{ id = "Brainrots", title = `👾 BRAINROTS  ·  payé en Brain Cells {CELL}`, color = COLORS.pink },
+}
+upgrades.refresh = function()
+	if not state then
+		return
+	end
+	clearList(upgrades.list)
+	upgrades.subtitle.Text = `Améliorations définitives : elles restent après le Rebirth !   {CELL} {state.BrainCells}`
+	local profileLike = { Upgrades = state.Upgrades or {}, BrainCoins = targetCoins, BrainCells = state.BrainCells }
+	local order = 0
+	for _, section in SECTIONS do
+		order += 1
+		local head = new("Frame", { Size = UDim2.new(1, -10, 0, 36), BackgroundColor3 = section.color, LayoutOrder = order, Parent = upgrades.list }, { corner(12) })
+		label({ Position = UDim2.new(0, 12, 0, 4), Size = UDim2.new(1, -24, 1, -8), Text = section.title, TextColor3 = COLORS.panel, TextXAlignment = Enum.TextXAlignment.Left, Parent = head })
+		for _, u in Upgrades.List do
+			if u.section == section.id then
+				order += 1
+				local level = Upgrades.level(profileLike, u.id)
+				local maxLevel = Upgrades.maxLevel(u)
+				local cost = Upgrades.nextCost(profileLike, u.id)
+				local r = row(upgrades.list, order, section.color)
+				label({ Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(0, 50, 0, 50), Text = u.icon, Parent = r })
+				label({ Position = UDim2.new(0, 66, 0, 6), Size = UDim2.new(1, -250, 0, 28), Text = `{u.name}   Niv. {level} / {maxLevel}`, TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+				local effect = if cost
+					then `{Upgrades.effectText(u, level)}  →  {Upgrades.effectText(u, level + 1)}`
+					else `{Upgrades.effectText(u, level)}  (maximum)`
+				local d = label({ Position = UDim2.new(0, 66, 0, 34), Size = UDim2.new(1, -250, 0, 18), Text = effect, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = section.color, Parent = r })
+				new("UITextSizeConstraint", { MaxTextSize = 16, Parent = d })
+				-- jauge de niveaux (comme les carrés lumineux du tableau 3D)
+				for k = 1, maxLevel do
+					new("Frame", {
+						Position = UDim2.new(0, 66 + (k - 1) * 24, 0, 56),
+						Size = UDim2.fromOffset(18, 12),
+						BackgroundColor3 = if k <= level then section.color else Color3.fromRGB(70, 60, 110),
+						Parent = r,
+					}, { corner(4) })
+				end
+				local text, color, enabled
+				if not cost then
+					text, color, enabled = "✓ Max", COLORS.green, false
+				else
+					local symbol = if u.currency == "BrainCells" then CELL else "🧠"
+					local affordable = Upgrades.wallet(profileLike, u) >= cost
+					text, color, enabled = `Améliorer\n{symbol} {Format.short(cost)}`, if affordable then COLORS.green else COLORS.red, true
+				end
+				button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(150, 58), Text = text, BackgroundColor3 = color, MaxText = 20 }, function()
+					if enabled then
+						act("Upgrade", u.id)
+					end
+				end).Parent = r
+			end
+		end
+	end
+end
+
+-- Portail New Reality (Rebirth)
+local rebirth = makeWindow("Rebirth", "🌀 New Reality", Color3.fromRGB(125, 255, 74))
+rebirth.refresh = function()
+	if not state then
+		return
+	end
+	clearList(rebirth.list)
+	rebirth.subtitle.Text = `Rebirths : {state.Rebirths}   ·   Brain Cells : {CELL} {state.BrainCells}`
+	local function info(order: number, text: string, color: Color3)
+		local r = new("Frame", { Size = UDim2.new(1, -10, 0, 44), BackgroundColor3 = COLORS.panelLight, LayoutOrder = order, Parent = rebirth.list }, { corner(12), stroke(color, 2) })
+		local l = label({ Position = UDim2.new(0, 12, 0, 4), Size = UDim2.new(1, -24, 1, -8), Text = text, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Parent = r })
+		new("UITextSizeConstraint", { MaxTextSize = 18, Parent = l })
+	end
+	info(1, "Passe le portail pour recommencer ton usine dans une nouvelle réalité !", COLORS.white)
+	info(2, "❌ Tu perds : tes BrainCoins, tes machines et les Brainrots de l'atelier.", COLORS.red)
+	info(3, "✅ Tu gardes : Brain Cells, améliorations, Brainropedia et statistiques.", COLORS.green)
+	info(4, `🎁 Tu gagnes : {CELL} {state.RebirthPreview or 1} Brain Cells (plus tu gagnes de BrainCoins avant, plus tu en as !)`, Color3.fromRGB(255, 160, 230))
+	local r = new("Frame", { Size = UDim2.new(1, -10, 0, 78), BackgroundTransparency = 1, LayoutOrder = 5, Parent = rebirth.list })
+	local ready = state.CanRebirth and not state.Busy
+	local text = if state.CanRebirth then `🌀 Renaître !  +{state.RebirthPreview or 1} {CELL}` else "🔒 Construis le Reality Core (rang 10)"
+	button({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0.8, 0, 0, 62), Text = text, BackgroundColor3 = if ready then Color3.fromRGB(60, 190, 60) else COLORS.gray, MaxText = 26 }, function()
+		if ready then
+			rebirth.frame.Visible = false
+			act("Rebirth")
+		else
+			local _, why = Rebirth.canRebirth({ Machines = state.Machines })
+			Hud.toast(why or "Patiente un peu !", "error")
+		end
+	end).Parent = r
+end
+
 local function toggle(name: string)
 	for n, w in windows do
 		if n ~= name then
@@ -535,7 +643,7 @@ local side = new("Frame", {
 	Name = "Menu",
 	AnchorPoint = Vector2.new(0, 0.5),
 	Position = UDim2.new(0, 10, 0.5, 0),
-	Size = UDim2.fromOffset(84, 6 * 78),
+	Size = UDim2.fromOffset(84, 8 * 78),
 	BackgroundTransparency = 1,
 	Parent = gui,
 }, { new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -563,7 +671,13 @@ end)
 sideButton(5, "📖", "Codex", Color3.fromRGB(220, 160, 30), function()
 	toggle("Codex")
 end)
-sideButton(6, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
+sideButton(6, "⬆️", "Améliorer", Color3.fromRGB(30, 170, 190), function()
+	toggle("Upgrades")
+end)
+sideButton(7, "🌀", "Rebirth", Color3.fromRGB(70, 160, 40), function()
+	toggle("Rebirth")
+end)
+sideButton(8, "🏠", "Mon usine", Color3.fromRGB(120, 80, 220), function()
 	act("Home")
 end)
 
@@ -572,10 +686,10 @@ local sideScale = new("UIScale", { Parent = side })
 local function fitSide()
 	local camera = workspace.CurrentCamera
 	local height = if camera then camera.ViewportSize.Y else 600
-	sideScale.Scale = math.clamp((height - 60) / (6 * 78), 0.55, 1)
+	sideScale.Scale = math.clamp((height - 60) / (8 * 78), 0.5, 1)
 end
 
--- Ouvre une fenêtre (appelé quand on appuie sur E devant le Fusionneur ou la Chambre de mutation)
+-- Ouvre une fenêtre (appelé quand on appuie sur E devant une machine, le portail ou le tableau d'améliorations)
 function Hud.openMenu(name: string)
 	if windows[name] and not windows[name].frame.Visible then
 		toggle(name)
@@ -605,7 +719,50 @@ local revealInfo = label({ Position = UDim2.new(0, 16, 0, 108), Size = UDim2.new
 local revealExtra = label({ Position = UDim2.new(0, 16, 0, 142), Size = UDim2.new(1, -32, 0, 30), Text = "", TextColor3 = COLORS.cyan, ZIndex = 11, Parent = revealFrame })
 local revealToken = 0
 
+local function hideRevealLater(token: number, seconds: number)
+	task.delay(seconds, function()
+		if token == revealToken then
+			local t = TweenService:Create(revealScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0.01 })
+			t.Completed:Connect(function()
+				if token == revealToken then
+					revealFrame.Visible = false
+				end
+			end)
+			t:Play()
+		end
+	end)
+end
+
+-- Annonce du Rebirth (au portail, puis à l'arrivée dans la nouvelle réalité)
+local function revealRebirth(info)
+	revealToken += 1
+	local token = revealToken
+	local green = Color3.fromRGB(125, 255, 74)
+	revealStroke.Color = green
+	revealTitle.TextColor3 = green
+	revealName.TextColor3 = COLORS.white
+	if info.kind == "rebirthStart" then
+		revealTitle.Text = "🌀 LE PORTAIL S'OUVRE..."
+		revealName.Text = "Direction : nouvelle réalité !"
+		revealInfo.Text = `<font color="#ffa0e6">+{info.cells} Brain Cells {CELL}</font>`
+		revealExtra.Text = ""
+	else
+		revealTitle.Text = `🌀 NEW REALITY n°{info.rebirths} !`
+		revealName.Text = `+{info.cells} Brain Cells {CELL}`
+		revealInfo.Text = `Total : <font color="#ffa0e6">{info.totalCells} {CELL}</font>  ·  Codex et améliorations gardés`
+		revealExtra.Text = "Dépense tes Brain Cells au tableau ⬆️ Améliorations !"
+	end
+	revealFrame.Visible = true
+	revealScale.Scale = 0.3
+	TweenService:Create(revealScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	hideRevealLater(token, if info.kind == "rebirthStart" then 2.8 else 5.5)
+end
+
 function Hud.reveal(info)
+	if info.kind == "rebirthStart" or info.kind == "rebirth" then
+		revealRebirth(info)
+		return
+	end
 	revealToken += 1
 	local token = revealToken
 	local rarity = Catalog.get("Rarity", info.rarity)
@@ -634,17 +791,7 @@ function Hud.reveal(info)
 	revealFrame.Visible = true
 	revealScale.Scale = 0.3
 	TweenService:Create(revealScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	task.delay(4.5, function()
-		if token == revealToken then
-			local t = TweenService:Create(revealScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0.01 })
-			t.Completed:Connect(function()
-				if token == revealToken then
-					revealFrame.Visible = false
-				end
-			end)
-			t:Play()
-		end
-	end)
+	hideRevealLater(token, 4.5)
 end
 
 ---------------------------------------------------------------------------
@@ -654,6 +801,8 @@ function Hud.setState(s)
 	state = s
 	targetCoins = s.BrainCoins
 	income = s.Income
+	cellBox.Visible = (s.BrainCells or 0) > 0 or (s.Rebirths or 0) > 0
+	cellText.Text = `{CELL} {Format.short(s.BrainCells or 0)}`
 	for _, w in windows do
 		if w.frame.Visible and w ~= codex then
 			w.refresh()
@@ -667,6 +816,12 @@ local function affordKey(): string
 	for _, m in Machines.List do
 		key ..= if targetCoins >= m.cost then "1" else "0"
 	end
+	if state then
+		for _, u in Upgrades.List do
+			local cost = Upgrades.nextCost({ Upgrades = state.Upgrades or {} }, u.id)
+			key ..= if cost and u.currency == "BrainCoins" and targetCoins >= cost then "1" else "0"
+		end
+	end
 	return key
 end
 local lastAfford = ""
@@ -679,6 +834,9 @@ function Hud.setCoins(coins: number, perSecond: number)
 		lastAfford = key
 		if shop.frame.Visible then
 			shop.refresh() -- les boutons passent au vert quand on a assez
+		end
+		if upgrades.frame.Visible then
+			upgrades.refresh()
 		end
 	end
 end

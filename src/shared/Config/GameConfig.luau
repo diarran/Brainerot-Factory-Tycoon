@@ -9,7 +9,7 @@ GameConfig.DataStoreName = "BrainrotFactory_v1"
 GameConfig.AutosaveSeconds = 60
 -- Mode test : dans Roblox Studio uniquement, chaque partie commence avec ces BrainCoins pour tout essayer vite
 -- (et rien n'est sauvegardé). Mettre 0 pour jouer « pour de vrai » dans Studio. Sans effet sur les vrais serveurs.
-GameConfig.StudioTestCoins = 1000000
+GameConfig.StudioTestCoins = 10000000 -- 10 millions : assez pour tout acheter, jusqu'au Reality Core (5M)
 
 -- Économie
 GameConfig.StartingBrainCoins = 0
@@ -29,6 +29,19 @@ GameConfig.StorageSlots = 2 -- places en plus avec le Stockage (rang 5)
 -- Fusion / mutation
 GameConfig.FusionSeconds = 2.2 -- durée de l'animation dans le Fusionneur
 GameConfig.MutationSeconds = 2.5 -- durée de l'animation dans la Chambre de mutation
+
+-- Machines avancées (rangs 7 à 10)
+GameConfig.ReactorIncomeMult = 1.5 -- Réacteur : revenus de toute l'usine x1,5
+GameConfig.LaboratoryLuckMult = 1.5 -- Laboratoire : chance de rareté x1,5 (générateurs et fusions)
+GameConfig.QuantumIntervalMult = 0.5 -- Générateur quantique : production 2 fois plus rapide
+GameConfig.RealityCoreIncomeMult = 2 -- Reality Core : revenus x2 (et ouvre le portail New Reality)
+
+-- Rebirth « New Reality »
+GameConfig.RebirthSeconds = 3 -- durée de l'animation au portail
+-- Brain Cells gagnées = racine carrée (BrainCoins gagnés pendant cette réalité / RebirthCellUnit), au moins 1.
+-- Ex. : 4 M -> 2, 9 M -> 3, 25 M -> 5, 100 M -> 10
+GameConfig.RebirthCellUnit = 1000000
+GameConfig.RebirthMinCells = 1
 
 -- Monde
 GameConfig.StartingWorld = "Internet"
