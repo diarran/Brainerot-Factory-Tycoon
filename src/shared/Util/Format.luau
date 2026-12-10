@@ -24,7 +24,9 @@ function Format.short(n: number): string
 		i += 1
 	end
 	local text = if n < 10 then string.format("%.2f", n) elseif n < 100 then string.format("%.1f", n) else string.format("%d", math.floor(n))
-	text = string.gsub(text, "%.?0+$", "")
+	if string.find(text, ".", 1, true) then
+		text = string.gsub(text, "%.?0+$", "") -- 1.50 -> 1.5 ; 2.00 -> 2 (jamais 100 -> 1 !)
+	end
 	return sign .. text .. SUFFIXES[i]
 end
 

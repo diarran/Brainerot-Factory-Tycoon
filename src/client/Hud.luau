@@ -14,7 +14,6 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared.Brainrot.Catalog)
-local Generator = require(Shared.Brainrot.BrainrotGenerator)
 local Machines = require(Shared.Config.Machines)
 local Economy = require(Shared.Systems.Economy)
 local Fusion = require(Shared.Systems.Fusion)
@@ -22,6 +21,8 @@ local Mutation = require(Shared.Systems.Mutation)
 local Rebirth = require(Shared.Systems.Rebirth)
 local Upgrades = require(Shared.Config.Upgrades)
 local Format = require(Shared.Util.Format)
+
+local CodexView = require(script.Parent:WaitForChild("CodexView"))
 
 local player = Players.LocalPlayer
 
@@ -501,38 +502,30 @@ mutation.refresh = function()
 	end
 end
 
--- Brainropedia
+-- Brainropedia (contenu dans CodexView : fiches en 3D, silhouettes, récompenses de palier)
 local codex = makeWindow("Codex", "📖 Brainropedia", COLORS.yellow)
-codex.refresh = function()
-	if not state then
-		return
+do
+	local limit = codex.frame:FindFirstChildOfClass("UISizeConstraint")
+	if limit then
+		limit.MaxSize = Vector2.new(760, 600)
 	end
-	clearList(codex.list)
-	codex.subtitle.Text = `Découverts : {state.CodexCount} / {state.CodexTotal}  ({string.format("%.1f", state.CodexCount / state.CodexTotal * 100)} %)`
-	task.spawn(function()
-		local ok, entries = pcall(function()
-			return getCodex:InvokeServer()
-		end)
-		if not ok or not codex.frame.Visible then
-			return
-		end
-		table.sort(entries, function(a, b)
-			return a.At > b.At
-		end)
-		for i, e in entries do
-			if i > 200 then
-				break
-			end
-			local bodyId, headId, accId = table.unpack(string.split(e.Id, ":"))
-			local body, head, acc = Catalog.get("Body", bodyId), Catalog.get("Head", headId), Catalog.get("Accessory", accId)
-			local name = if body and head and acc then Generator.makeName(body, head, acc) else e.Id
-			local rarity = Catalog.get("Rarity", e.Rarity)
-			local color = if rarity then Color3.fromHex(rarity.color) else COLORS.white
-			local r = new("Frame", { Size = UDim2.new(1, -10, 0, 44), BackgroundColor3 = COLORS.panelLight, LayoutOrder = i, Parent = codex.list }, { corner(12), stroke(color, 2) })
-			label({ Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(0.65, -12, 1, -12), Text = if e.Mutated then `☢ {name}` else name, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if e.Mutated then COLORS.pink else COLORS.white, Parent = r })
-			label({ Position = UDim2.new(0.65, 0, 0, 6), Size = UDim2.new(0.35, -12, 1, -12), Text = rarity and rarity.name or e.Rarity, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = color, Parent = r })
-		end
-	end)
+	-- téléphone en paysage : tout le contenu est réduit pour que les cartes 3D gardent de la place
+	local codexScale = new("UIScale", { Parent = codex.frame })
+	local function fitCodex()
+		local camera = workspace.CurrentCamera
+		local height = if camera then camera.ViewportSize.Y else 600
+		local scale = math.clamp(height / 640, 0.6, 1)
+		codexScale.Scale = scale
+		codex.frame.Size = UDim2.fromScale(0.94 / scale, (if scale < 1 then 0.9 else 0.8) / scale)
+		codex.frame.Position = UDim2.fromScale(0.5, if scale < 1 then 0.52 else 0.55)
+	end
+	fitCodex()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCodex)
+	end
+end
+codex.refresh = function()
+	CodexView.open(codex)
 end
 
 -- Tableau d'améliorations : deux colonnes, comme le tableau modélisé dans la parcelle
@@ -668,9 +661,22 @@ end)
 sideButton(4, "☢️", "Mutation", Color3.fromRGB(60, 170, 60), function()
 	toggle("Mutation")
 end)
-sideButton(5, "📖", "Codex", Color3.fromRGB(220, 160, 30), function()
+local codexButton = sideButton(5, "📖", "Codex", Color3.fromRGB(220, 160, 30), function()
 	toggle("Codex")
 end)
+-- pastille « ! » quand une récompense de la Brainropedia attend d'être réclamée
+local codexBadge = label({
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(1, -4, 0, 4),
+	Size = UDim2.fromOffset(28, 28),
+	BackgroundTransparency = 0,
+	BackgroundColor3 = COLORS.red,
+	Text = "!",
+	Visible = false,
+	ZIndex = 3,
+	Parent = codexButton,
+})
+corner(14).Parent = codexBadge
 sideButton(6, "⬆️", "Améliorer", Color3.fromRGB(30, 170, 190), function()
 	toggle("Upgrades")
 end)
@@ -758,9 +764,30 @@ local function revealRebirth(info)
 	hideRevealLater(token, if info.kind == "rebirthStart" then 2.8 else 5.5)
 end
 
+-- Annonce d'une récompense de palier de la Brainropedia
+local function revealCodexReward(info)
+	revealToken += 1
+	local token = revealToken
+	revealStroke.Color = COLORS.yellow
+	revealTitle.TextColor3 = COLORS.yellow
+	revealTitle.Text = "🎁 PALIER BRAINROPEDIA !"
+	revealName.TextColor3 = COLORS.white
+	revealName.Text = if info.tierKind == "Mutees" then `{info.goal} fiche(s) mutée(s)` else `{Format.short(info.goal)} fiches découvertes`
+	revealInfo.Text = `<font color="#ffa0e6">+{info.cells} {CELL}</font>  ·  <font color="#7dff7a">+{info.income} % de revenus pour toujours</font>`
+	revealExtra.Text = if info.title then `Nouveau titre : « {info.title} »` else `Bonus Brainropedia total : +{info.totalBonus} %`
+	revealFrame.Visible = true
+	revealScale.Scale = 0.3
+	TweenService:Create(revealScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	hideRevealLater(token, 4.5)
+end
+
 function Hud.reveal(info)
 	if info.kind == "rebirthStart" or info.kind == "rebirth" then
 		revealRebirth(info)
+		return
+	end
+	if info.kind == "codexReward" then
+		revealCodexReward(info)
 		return
 	end
 	revealToken += 1
@@ -781,6 +808,9 @@ function Hud.reveal(info)
 	end
 	if info.isNew then
 		table.insert(extras, "📖 Nouvelle fiche !")
+	end
+	if info.isNewMutated then
+		table.insert(extras, "📖 Nouvelle fiche mutée !")
 	end
 	if info.kind == "fusion" then
 		table.insert(extras, if info.ready then "☢ Instable 100 % : prêt à muter !" else `☢ Instabilité {info.instability} %`)
@@ -803,6 +833,8 @@ function Hud.setState(s)
 	income = s.Income
 	cellBox.Visible = (s.BrainCells or 0) > 0 or (s.Rebirths or 0) > 0
 	cellText.Text = `{CELL} {Format.short(s.BrainCells or 0)}`
+	codexBadge.Visible = (s.CodexClaimable or 0) > 0
+	CodexView.setState(s, codex)
 	for _, w in windows do
 		if w.frame.Visible and w ~= codex then
 			w.refresh()
@@ -844,6 +876,16 @@ end
 function Hud.start(remotes: Folder)
 	request = remotes:WaitForChild("Request") :: RemoteFunction
 	getCodex = remotes:WaitForChild("GetCodex") :: RemoteFunction
+	CodexView.mount(codex, {
+		new = new,
+		label = label,
+		button = button,
+		corner = corner,
+		stroke = stroke,
+		COLORS = COLORS,
+		act = act,
+		getCodex = getCodex,
+	})
 	fitSide()
 	local camera = workspace.CurrentCamera
 	if camera then
